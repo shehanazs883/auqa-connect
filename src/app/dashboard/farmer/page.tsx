@@ -92,6 +92,7 @@ export default function FarmerDashboardPage() {
                       height="64"
                       src={product.imageUrl}
                       width="64"
+                      data-ai-hint={product.dataAiHint}
                     />
                   </TableCell>
                   <TableCell className="font-medium">{product.name}</TableCell>

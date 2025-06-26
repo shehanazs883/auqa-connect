@@ -17,7 +17,7 @@ export type UserRole = 'farmer' | 'buyer';
 
 export type Order = {
   id: string;
-  product: Pick<Product, 'name' | 'imageUrl' | 'type'>;
+  product: Pick<Product, 'name' | 'imageUrl' | 'type' | 'dataAiHint'>;
   date: string;
   status: 'Delivered' | 'Processing' | 'Cancelled';
   total: number;

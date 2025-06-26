@@ -49,6 +49,7 @@ export default function BuyerDashboardPage() {
                       width={40}
                       height={40}
                       className="rounded-md"
+                      data-ai-hint={order.product.dataAiHint}
                     />
                     <span>{order.product.name}</span>
                   </div>
