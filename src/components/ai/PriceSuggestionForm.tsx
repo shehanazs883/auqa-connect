@@ -28,7 +28,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Sparkles, DollarSign, Lightbulb } from "lucide-react";
+import { Loader2, Sparkles, IndianRupee, Lightbulb } from "lucide-react";
 
 const formSchema = z.object({
   productName: z.string().min(2, "Product name is required."),
@@ -217,8 +217,8 @@ export function PriceSuggestionForm() {
                 <div>
                     <p className="text-sm text-muted-foreground">Suggested Price / kg</p>
                     <div className="flex items-center justify-center text-4xl font-bold text-primary my-2">
-                        <DollarSign className="h-8 w-8 mr-2"/>
-                        <span>{result.suggestedPricePerKg.toFixed(2)}</span>
+                        <IndianRupee className="h-8 w-8 mr-2"/>
+                        <span>{result.suggestedPricePerKg.toFixed(0)}</span>
                     </div>
                 </div>
                 <div className="text-left bg-background p-4 rounded-lg border">

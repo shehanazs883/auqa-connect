@@ -15,7 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { FARMER_PRODUCTS } from "@/lib/constants";
-import { DollarSign, Package, Users } from "lucide-react";
+import { IndianRupee, Package, Users } from "lucide-react";
 import Image from "next/image";
 import Link from 'next/link';
 
@@ -26,10 +26,10 @@ export default function FarmerDashboardPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
+            <IndianRupee className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$4,231.89</div>
+            <div className="text-2xl font-bold">₹3,54,231</div>
             <p className="text-xs text-muted-foreground">
               +20.1% from last month
             </p>
@@ -96,7 +96,7 @@ export default function FarmerDashboardPage() {
                   </TableCell>
                   <TableCell className="font-medium">{product.name}</TableCell>
                   <TableCell>{product.availability}</TableCell>
-                  <TableCell>${product.price.toFixed(2)}</TableCell>
+                  <TableCell>₹{product.price.toFixed(0)}</TableCell>
                   <TableCell>
                     <Button size="sm" variant="outline">Edit</Button>
                   </TableCell>

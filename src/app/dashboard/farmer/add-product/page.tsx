@@ -46,8 +46,8 @@ export default function AddProductPage() {
           </div>
           <div className="grid md:grid-cols-2 gap-6">
             <div className="grid gap-3">
-                <Label htmlFor="price">Price per kg ($)</Label>
-                <Input id="price" type="number" placeholder="15.99" />
+                <Label htmlFor="price">Price per kg (₹)</Label>
+                <Input id="price" type="number" placeholder="800" />
             </div>
             <div className="grid gap-3">
                 <Label htmlFor="type">Product Type</Label>

@@ -36,7 +36,7 @@ export function ProductCard({ product }: ProductCardProps) {
             </div>
             <div className="flex items-center">
                 <Tag className="w-4 h-4 mr-2" />
-                <span className="text-lg font-bold text-primary">${product.price.toFixed(2)}/kg</span>
+                <span className="text-lg font-bold text-primary">₹{product.price.toFixed(0)}/kg</span>
             </div>
         </div>
       </CardContent>

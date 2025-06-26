@@ -29,144 +29,235 @@ export const HOW_IT_WORKS = {
 export const FEATURED_PRODUCTS: Product[] = [
   {
     id: '1',
-    name: 'Jumbo Prawns',
+    name: 'Tiger Prawns',
     type: 'Prawn',
-    price: 15.99,
+    price: 1200,
     imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'prawns seafood',
+    dataAiHint: 'tiger prawns',
     availability: 'In Stock',
     farmer: { name: 'Coastal Farms', location: 'Mangalore' },
-    description: 'Fresh, wild-caught jumbo prawns, perfect for grilling.'
+    description: 'Large prawns with striped shells, perfect for grilling.'
   },
   {
     id: '2',
-    name: 'King Mackerel',
+    name: 'Pomfret (White)',
     type: 'Fish',
-    price: 12.50,
+    price: 800,
     imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'mackerel fish',
+    dataAiHint: 'pomfret fish',
     availability: 'In Stock',
-    farmer: { name: 'Deep Sea Fishery', location: 'Goa' },
-    description: 'Also known as Surmai, ideal for frying and curries.'
+    farmer: { name: 'Ocean Treasures', location: 'Mumbai' },
+    description: 'Delicate flavor, used in grills/curries.'
   },
   {
     id: '3',
-    name: 'Blue Crabs',
+    name: 'Mud Crab',
     type: 'Crab',
-    price: 18.00,
+    price: 950,
     imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'blue crab',
+    dataAiHint: 'mud crab',
     availability: 'In Stock',
     farmer: { name: 'Sundarban Catch', location: 'Kolkata' },
-    description: 'Sweet and tender blue crabs, a true delicacy.'
+    description: 'Popular for sweet, juicy meat.'
   },
   {
     id: '4',
-    name: 'Pomfret',
-    type: 'Fish',
-    price: 22.00,
+    name: 'Squid (Calamari)',
+    type: 'Other',
+    price: 450,
     imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'pomfret fish',
+    dataAiHint: 'squid calamari',
     availability: 'Out of Stock',
-    farmer: { name: 'Ocean Treasures', location: 'Mumbai' },
-    description: 'Silver pomfret, prized for its delicate flavor.'
+    farmer: { name: 'Deep Sea Fishery', location: 'Goa' },
+    description: 'Soft rings used in fries & grills.'
   },
 ];
 
 
 export const ALL_PRODUCTS: Product[] = [
-  ...FEATURED_PRODUCTS,
+  // Crustaceans
   {
-    id: '5',
+    id: 'p1',
     name: 'Tiger Prawns',
     type: 'Prawn',
-    price: 17.50,
+    price: 1200,
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'tiger prawns',
     availability: 'In Stock',
     farmer: { name: 'Coastal Farms', location: 'Mangalore' },
-    description: 'Large, flavorful tiger prawns for special occasions.'
+    description: 'Large prawns with striped shells.'
   },
   {
-    id: '6',
-    name: 'Indian Salmon',
-    type: 'Fish',
-    price: 14.00,
+    id: 'p2',
+    name: 'White Prawns',
+    type: 'Prawn',
+    price: 800,
     imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'salmon fish',
+    dataAiHint: 'white prawns',
     availability: 'In Stock',
-    farmer: { name: 'Deep Sea Fishery', location: 'Goa' },
-    description: 'Rawas fish, known for its firm texture and mild flavor.'
+    farmer: { name: 'Kerala Catch', location: 'Kochi' },
+    description: 'Common freshwater or seawater prawns.'
   },
   {
-    id: '7',
-    name: 'Mud Crabs',
+    id: 'c1',
+    name: 'Mud Crab',
     type: 'Crab',
-    price: 20.00,
+    price: 950,
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'mud crab',
     availability: 'In Stock',
     farmer: { name: 'Sundarban Catch', location: 'Kolkata' },
-    description: 'Meaty mud crabs, perfect for spicy crab masala.'
+    description: 'Popular for sweet, juicy meat.'
   },
   {
-    id: '8',
-    name: 'Red Snapper',
-    type: 'Fish',
-    price: 19.50,
+    id: 'c2',
+    name: 'Blue Swimming Crab',
+    type: 'Crab',
+    price: 600,
     imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'red snapper',
+    dataAiHint: 'blue crab',
+    availability: 'Out of Stock',
+    farmer: { name: 'Chennai Fisheries', location: 'Chennai' },
+    description: 'Smaller, blue-colored crabs.'
+  },
+  {
+    id: 'o1',
+    name: 'Lobster',
+    type: 'Other',
+    price: 2000,
+    imageUrl: 'https://placehold.co/400x300.png',
+    dataAiHint: 'lobster seafood',
     availability: 'In Stock',
     farmer: { name: 'Ocean Treasures', location: 'Mumbai' },
-    description: 'Whole red snapper, great for baking or grilling.'
+    description: 'Premium seafood with firm meat.'
   },
+  // Fish
+  {
+    id: 'f1',
+    name: 'Rohu',
+    type: 'Fish',
+    price: 350,
+    imageUrl: 'https://placehold.co/400x300.png',
+    dataAiHint: 'rohu fish',
+    availability: 'In Stock',
+    farmer: { name: 'Ganges Fresh', location: 'Varanasi' },
+    description: 'Freshwater fish, widely farmed.'
+  },
+  {
+    id: 'f2',
+    name: 'King Fish (Surmai)',
+    type: 'Fish',
+    price: 750,
+    imageUrl: 'https://placehold.co/400x300.png',
+    dataAiHint: 'king fish surmai',
+    availability: 'In Stock',
+    farmer: { name: 'Deep Sea Fishery', location: 'Goa' },
+    description: 'Premium marine fish, firm & oily.'
+  },
+  {
+    id: 'f3',
+    name: 'Pomfret (White)',
+    type: 'Fish',
+    price: 800,
+    imageUrl: 'https://placehold.co/400x300.png',
+    dataAiHint: 'pomfret fish',
+    availability: 'In Stock',
+    farmer: { name: 'Ocean Treasures', location: 'Mumbai' },
+    description: 'Delicate flavor, used in grills/curries.'
+  },
+  {
+    id: 'f4',
+    name: 'Mackerel (Bangda)',
+    type: 'Fish',
+    price: 300,
+    imageUrl: 'https://placehold.co/400x300.png',
+    dataAiHint: 'mackerel fish',
+    availability: 'In Stock',
+    farmer: { name: 'Coastal Farms', location: 'Mangalore' },
+    description: 'Oily fish, rich in omega-3.'
+  },
+  // Shellfish & Cephalopods
+  {
+    id: 's1',
+    name: 'Squid (Calamari)',
+    type: 'Other',
+    price: 450,
+    imageUrl: 'https://placehold.co/400x300.png',
+    dataAiHint: 'squid seafood',
+    availability: 'In Stock',
+    farmer: { name: 'Deep Sea Fishery', location: 'Goa' },
+    description: 'Soft rings used in fries & grills.'
+  },
+  {
+    id: 's2',
+    name: 'Mussels',
+    type: 'Other',
+    price: 300,
+    imageUrl: 'https://placehold.co/400x300.png',
+    dataAiHint: 'mussels seafood',
+    availability: 'Out of Stock',
+    farmer: { name: 'Kerala Catch', location: 'Kochi' },
+    description: 'Found in shells, mildly sweet meat.'
+  },
+  // Processed
+  {
+    id: 'v1',
+    name: 'Fish Fillets (Frozen)',
+    type: 'Other',
+    price: 550,
+    imageUrl: 'https://placehold.co/400x300.png',
+    dataAiHint: 'fish fillet',
+    availability: 'In Stock',
+    farmer: { name: 'Processed Foods Inc.', location: 'Visakhapatnam' },
+    description: 'Boneless slices of Basa, easy for cooking.'
+  }
 ];
 
 export const FARMER_PRODUCTS: Product[] = [
   {
-    id: '1',
-    name: 'Jumbo Prawns',
+    id: 'p1',
+    name: 'Tiger Prawns',
     type: 'Prawn',
-    price: 15.99,
+    price: 1200,
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'prawns seafood',
     availability: 'In Stock',
     farmer: { name: 'Coastal Farms', location: 'Mangalore' },
-    description: 'Fresh, wild-caught jumbo prawns, perfect for grilling.'
+    description: 'Large prawns with striped shells.'
   },
   {
-    id: '5',
-    name: 'Tiger Prawns',
-    type: 'Prawn',
-    price: 17.50,
+    id: 'f4',
+    name: 'Mackerel (Bangda)',
+    type: 'Fish',
+    price: 300,
     imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'tiger prawns',
+    dataAiHint: 'mackerel fish',
     availability: 'In Stock',
     farmer: { name: 'Coastal Farms', location: 'Mangalore' },
-    description: 'Large, flavorful tiger prawns for special occasions.'
+    description: 'Oily fish, rich in omega-3.'
   },
 ];
 
 export const BUYER_ORDERS: Order[] = [
     {
         id: 'ORD-001',
-        product: { name: 'Jumbo Prawns', imageUrl: 'https://placehold.co/100x100.png', type: 'Prawn' },
+        product: { name: 'Tiger Prawns', imageUrl: 'https://placehold.co/100x100.png', type: 'Prawn' },
         date: '2023-10-26',
         status: 'Delivered',
-        total: 31.98,
+        total: 2400,
     },
     {
         id: 'ORD-002',
-        product: { name: 'King Mackerel', imageUrl: 'https://placehold.co/100x100.png', type: 'Fish' },
+        product: { name: 'King Fish (Surmai)', imageUrl: 'https://placehold.co/100x100.png', type: 'Fish' },
         date: '2023-10-28',
         status: 'Processing',
-        total: 25.00,
+        total: 1500,
     },
     {
         id: 'ORD-003',
-        product: { name: 'Blue Crabs', imageUrl: 'https://placehold.co/100x100.png', type: 'Crab' },
+        product: { name: 'Blue Swimming Crab', imageUrl: 'https://placehold.co/100x100.png', type: 'Crab' },
         date: '2023-10-20',
         status: 'Cancelled',
-        total: 18.00,
+        total: 600,
     },
 ];

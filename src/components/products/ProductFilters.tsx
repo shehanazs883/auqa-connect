@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Search } from 'lucide-react';
 
 export function ProductFilters() {
-  const [priceRange, setPriceRange] = useState([0, 50]);
+  const [priceRange, setPriceRange] = useState([100, 1500]);
 
   return (
     <Card className="sticky top-20">
@@ -48,15 +48,15 @@ export function ProductFilters() {
         <div>
             <Label className="font-semibold">Price Range</Label>
             <Slider
-                defaultValue={[0, 50]}
-                max={100}
-                step={1}
+                defaultValue={[100, 1500]}
+                max={2500}
+                step={50}
                 onValueChange={setPriceRange}
                 className="mt-4"
             />
             <div className="flex justify-between text-sm text-muted-foreground mt-2">
-                <span>${priceRange[0]}</span>
-                <span>${priceRange[1]}</span>
+                <span>₹{priceRange[0]}</span>
+                <span>₹{priceRange[1]}</span>
             </div>
         </div>
 
