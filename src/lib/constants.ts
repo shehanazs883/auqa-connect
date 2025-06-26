@@ -315,21 +315,21 @@ export const FARMER_PRODUCTS: Product[] = ALL_PRODUCTS.filter(p => ['p1', 'f6'].
 export const BUYER_ORDERS: Order[] = [
     {
         id: 'ORD-001',
-        product: { name: 'Tiger Prawns', imageUrl: 'https://placehold.co/100x100.png', type: 'Prawn', dataAiHint: 'tiger prawns' },
+        product: { name: 'Tiger Prawns', imageUrl: 'https://placehold.co/40x40.png', type: 'Prawn', dataAiHint: 'tiger prawns' },
         date: '2023-10-26',
         status: 'Delivered',
         total: 2400,
     },
     {
         id: 'ORD-002',
-        product: { name: 'King Fish (Surmai)', imageUrl: 'https://placehold.co/100x100.png', type: 'Fish', dataAiHint: 'king fish' },
+        product: { name: 'King Fish (Surmai)', imageUrl: 'https://placehold.co/40x40.png', type: 'Fish', dataAiHint: 'king fish' },
         date: '2023-10-28',
         status: 'Processing',
         total: 1500,
     },
     {
         id: 'ORD-003',
-        product: { name: 'Blue Swimming Crab', imageUrl: 'https://placehold.co/100x100.png', type: 'Crab', dataAiHint: 'blue crab' },
+        product: { name: 'Blue Swimming Crab', imageUrl: 'https://placehold.co/40x40.png', type: 'Crab', dataAiHint: 'blue crab' },
         date: '2023-10-20',
         status: 'Cancelled',
         total: 600,
