@@ -243,7 +243,7 @@ export const ALL_PRODUCTS: Product[] = [
   {
     id: 'v1',
     name: 'Dried Prawns',
-    type: 'Other',
+    type: 'Dry Seafood',
     price: 200,
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'dried prawns',
@@ -254,7 +254,7 @@ export const ALL_PRODUCTS: Product[] = [
   {
     id: 'v2',
     name: 'Dried Fish (Bombay duck)',
-    type: 'Other',
+    type: 'Dry Seafood',
     price: 150,
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'dried fish',
@@ -265,7 +265,7 @@ export const ALL_PRODUCTS: Product[] = [
   {
     id: 'v3',
     name: 'Seafood Pickles',
-    type: 'Other',
+    type: 'Pickle',
     price: 350,
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'seafood pickle',
@@ -276,7 +276,7 @@ export const ALL_PRODUCTS: Product[] = [
   {
     id: 'v4',
     name: 'Marinated Prawns',
-    type: 'Prawn',
+    type: 'Ready to Eat',
     price: 900,
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'marinated prawns',
@@ -287,7 +287,7 @@ export const ALL_PRODUCTS: Product[] = [
   {
     id: 'v5',
     name: 'Fish Fillets (Frozen)',
-    type: 'Fish',
+    type: 'Ready to Fry',
     price: 550,
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'fish fillet',
@@ -298,7 +298,7 @@ export const ALL_PRODUCTS: Product[] = [
   {
     id: 'v6',
     name: 'Ready-to-Fry Fish',
-    type: 'Fish',
+    type: 'Ready to Fry',
     price: 600,
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'fried fish',

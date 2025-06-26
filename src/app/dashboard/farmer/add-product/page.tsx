@@ -56,10 +56,14 @@ export default function AddProductPage() {
                     <SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="prawn">Prawn</SelectItem>
-                    <SelectItem value="fish">Fish</SelectItem>
-                    <SelectItem value="crab">Crab</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
+                    <SelectItem value="Prawn">Prawn</SelectItem>
+                    <SelectItem value="Fish">Fish</SelectItem>
+                    <SelectItem value="Crab">Crab</SelectItem>
+                    <SelectItem value="Dry Seafood">Dry Seafood</SelectItem>
+                    <SelectItem value="Pickle">Pickle</SelectItem>
+                    <SelectItem value="Ready to Fry">Ready to Fry</SelectItem>
+                    <SelectItem value="Ready to Eat">Ready to Eat</SelectItem>
+                    <SelectItem value="Other">Other</SelectItem>
                 </SelectContent>
                 </Select>
             </div>

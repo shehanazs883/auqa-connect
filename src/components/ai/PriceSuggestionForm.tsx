@@ -109,7 +109,11 @@ export function PriceSuggestionForm() {
                         <SelectItem value="Prawn">Prawn</SelectItem>
                         <SelectItem value="Fish">Fish</SelectItem>
                         <SelectItem value="Crab">Crab</SelectItem>
-                        <SelectItem value="Other Seafood">Other</SelectItem>
+                        <SelectItem value="Dry Seafood">Dry Seafood</SelectItem>
+                        <SelectItem value="Pickle">Pickle</SelectItem>
+                        <SelectItem value="Ready to Fry">Ready to Fry</SelectItem>
+                        <SelectItem value="Ready to Eat">Ready to Eat</SelectItem>
+                        <SelectItem value="Other">Other</SelectItem>
                     </SelectContent>
                     </Select>
                     <FormMessage />

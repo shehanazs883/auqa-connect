@@ -1,7 +1,7 @@
 export type Product = {
   id: string;
   name: string;
-  type: 'Prawn' | 'Crab' | 'Fish' | 'Other';
+  type: 'Prawn' | 'Crab' | 'Fish' | 'Dry Seafood' | 'Pickle' | 'Ready to Fry' | 'Ready to Eat' | 'Other';
   price: number;
   imageUrl: string;
   availability: 'In Stock' | 'Out of Stock';

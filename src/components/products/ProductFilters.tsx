@@ -39,6 +39,22 @@ export function ProductFilters() {
               <Label htmlFor="crab">Crabs</Label>
             </div>
             <div className="flex items-center space-x-2">
+              <Checkbox id="dry-seafood" />
+              <Label htmlFor="dry-seafood">Dry Seafood</Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Checkbox id="pickle" />
+              <Label htmlFor="pickle">Pickles</Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Checkbox id="ready-to-fry" />
+              <Label htmlFor="ready-to-fry">Ready to Fry</Label>
+            </div>
+             <div className="flex items-center space-x-2">
+              <Checkbox id="ready-to-eat" />
+              <Label htmlFor="ready-to-eat">Ready to Eat</Label>
+            </div>
+            <div className="flex items-center space-x-2">
               <Checkbox id="other" />
               <Label htmlFor="other">Other</Label>
             </div>
