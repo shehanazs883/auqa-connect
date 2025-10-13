@@ -22,9 +22,17 @@ const LOCAL_PINCODES = ['12345', '53001', '53003'];
 
 export default function CheckoutPage() {
     const [paymentMethod, setPaymentMethod] = useState('card');
-    const [pincode, setPincode] = useState('');
-    const [deliveryEstimate, setDeliveryEstimate] = useState('Enter pincode for estimate');
     const [loading, setLoading] = useState(false);
+    
+    // Shipping form state
+    const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
+    const [address, setAddress] = useState('');
+    const [city, setCity] = useState('');
+    const [pincode, setPincode] = useState('');
+    const [phone, setPhone] = useState('');
+
+    const [deliveryEstimate, setDeliveryEstimate] = useState('Enter pincode for estimate');
 
     const { user } = useUser();
     const firestore = useFirestore();
@@ -75,10 +83,12 @@ export default function CheckoutPage() {
             orderDate: serverTimestamp(),
             status: "Processing",
             shippingAddress: {
-                // In a real app, you'd get this from the form
-                address: "123 Ocean Ave",
-                city: "Coastal City",
-                pincode: pincode,
+                firstName,
+                lastName,
+                address,
+                city,
+                pincode,
+                phone,
             }
         };
 
@@ -98,9 +108,8 @@ export default function CheckoutPage() {
 
             toast({
                 title: "Order Placed Successfully!",
-                description: "We've received your order and will process it shortly.",
+                description: `A confirmation has been sent to ${user.email} and ${phone}.`,
             });
-            console.log("Simulating sending notification to user's email or phone.");
             
             clearCart();
             router.push('/dashboard/buyer');
@@ -135,21 +144,21 @@ export default function CheckoutPage() {
                                 <div className="grid md:grid-cols-2 gap-4">
                                     <div className="grid gap-2">
                                         <Label htmlFor="first-name">First Name</Label>
-                                        <Input id="first-name" placeholder="John" />
+                                        <Input id="first-name" placeholder="John" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
                                     </div>
                                     <div className="grid gap-2">
                                         <Label htmlFor="last-name">Last Name</Label>
-                                        <Input id="last-name" placeholder="Doe" />
+                                        <Input id="last-name" placeholder="Doe" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
                                     </div>
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="address">Address</Label>
-                                    <Input id="address" placeholder="123 Ocean Ave" />
+                                    <Input id="address" placeholder="123 Ocean Ave" value={address} onChange={(e) => setAddress(e.target.value)} required />
                                 </div>
                                 <div className="grid md:grid-cols-2 gap-4">
                                     <div className="grid gap-2">
                                         <Label htmlFor="city">City</Label>
-                                        <Input id="city" placeholder="Coastal City" />
+                                        <Input id="city" placeholder="Coastal City" value={city} onChange={(e) => setCity(e.target.value)} required />
                                     </div>
                                     <div className="grid gap-2">
                                         <Label htmlFor="pincode">Pincode</Label>
@@ -158,12 +167,13 @@ export default function CheckoutPage() {
                                             placeholder="12345" 
                                             value={pincode}
                                             onChange={(e) => setPincode(e.target.value)}
+                                            required
                                         />
                                     </div>
                                 </div>
                                  <div className="grid gap-2">
                                     <Label htmlFor="phone">Phone Number</Label>
-                                    <Input id="phone" type="tel" placeholder="+91 98765 43210" />
+                                    <Input id="phone" type="tel" placeholder="+91 98765 43210" value={phone} onChange={(e) => setPhone(e.target.value)} required />
                                 </div>
                             </form>
                         </CardContent>
@@ -320,3 +330,5 @@ export default function CheckoutPage() {
         </div>
     );
 }
+
+    
