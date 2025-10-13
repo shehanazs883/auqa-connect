@@ -10,28 +10,28 @@
     {
         "id": "ORD-002",
         "productId": "f5",
-        "date": "2024-07-18",
+        "date": "2024-07-28",
         "status": "Out for Delivery",
         "total": 1500
     },
     {
         "id": "ORD-003",
         "productId": "c2",
-        "date": "2024-07-10",
+        "date": "2024-07-20",
         "status": "Cancelled",
         "total": 600
     },
      {
         "id": "ORD-004",
         "productId": "f1",
-        "date": "2024-07-20",
+        "date": "2024-07-29",
         "status": "Processing",
         "total": 700
     },
     {
         "id": "ORD-005",
         "productId": "p2",
-        "date": "2024-07-22",
+        "date": "2024-07-27",
         "status": "Shipped",
         "total": 1600,
         "shippingAddress": {
@@ -46,7 +46,7 @@
     {
         "id": "ORD-006",
         "productId": "s1",
-        "date": "2024-07-23",
+        "date": "2024-07-28",
         "status": "Shipped",
         "total": 900,
         "shippingAddress": {
