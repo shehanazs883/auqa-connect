@@ -39,17 +39,24 @@ export function DashboardNav({ role }: { role?: UserRole }) {
   const navItems = role ? navConfig[role] : navConfig.buyer;
   const menuTitle = role === 'farmer' ? 'Farmer Menu' : 'Buyer Menu';
 
-  const NavLink = ({ href, label, icon: Icon }: (typeof navItems)[0]) => (
-    <Link href={href}>
-      <Button
-        variant={pathWithoutLocale.startsWith(href) && (href !== '/dashboard/buyer/profile' || pathWithoutLocale === href) ? "default" : "ghost"}
-        className="w-full justify-start"
-      >
-        <Icon className="mr-2 h-4 w-4" />
-        {label}
-      </Button>
-    </Link>
-  );
+  const NavLink = ({ href, label, icon: Icon }: (typeof navItems)[0]) => {
+    // Exact match for dashboard pages, prefix match otherwise
+    const isActive = href.includes('/profile') 
+      ? pathWithoutLocale === href 
+      : pathWithoutLocale.startsWith(href) && (pathWithoutLocale === href || href === '/dashboard/farmer');
+    
+    return (
+      <Link href={href}>
+        <Button
+          variant={isActive ? "default" : "ghost"}
+          className="w-full justify-start"
+        >
+          <Icon className="mr-2 h-4 w-4" />
+          {label}
+        </Button>
+      </Link>
+    )
+  };
 
   return (
     <Card className="sticky top-20">

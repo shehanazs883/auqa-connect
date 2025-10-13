@@ -23,7 +23,7 @@ import Link from 'next/link';
 import { useCollection, useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where, orderBy, limit } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
-import type { UpcomingDelivery, Order } from '@/lib/types';
+import type { UpcomingDelivery } from '@/lib/types';
 
 interface FirestoreOrder {
   id: string;
@@ -73,11 +73,14 @@ export default function FarmerDashboardPage() {
   // This should eventually query products owned by the farmer
   const farmerProducts = FARMER_PRODUCTS;
 
+  const farmerProductIds = useMemo(() => new Set(farmerProducts.map(p => p.id)), [farmerProducts]);
+
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
-    // In a real app, this query would be more complex, probably checking
-    // if any product in the order belongs to the current farmer.
-    // For this demo, we'll fetch all orders and filter client-side.
+    // Query for orders that contain at least one product sold by the current farmer.
+    // Firestore does not support 'in' queries on array members directly,
+    // so we'd fetch all and filter client side for this demo.
+    // A better schema would have farmerId on the order.
     return query(collection(firestore, 'orders'));
   }, [firestore, user?.uid]);
 
@@ -85,11 +88,11 @@ export default function FarmerDashboardPage() {
 
   const farmerOrders = useMemo(() => {
     if (!allOrders || !user) return [];
-    const farmerProductIds = new Set(farmerProducts.map(p => p.id));
     return allOrders.filter(order =>
       order.products.some(p => farmerProductIds.has(p.productId))
     );
-  }, [allOrders, user, farmerProducts]);
+  }, [allOrders, user, farmerProductIds]);
+  
 
   const upcomingDeliveries = useMemo(() => {
     return farmerOrders

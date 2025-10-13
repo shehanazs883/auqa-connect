@@ -22,6 +22,7 @@ import { Loader2 } from 'lucide-react';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { FormItem } from '@/components/ui/form';
 
 const profileSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
@@ -32,7 +33,7 @@ const profileSchema = z.object({
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
-export default function BuyerProfilePage() {
+export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -75,6 +76,8 @@ export default function BuyerProfilePage() {
     const updatedData = {
         ...userProfile,
         ...data,
+        uid: user?.uid, // ensure uid is present
+        email: user?.email // ensure email is present
     }
 
     setDoc(userDocRef, updatedData, { merge: true }).catch(error => {
