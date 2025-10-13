@@ -7,7 +7,7 @@
         "title": "Incredibly Fresh!",
         "comment": "These were the freshest prawns I have ever bought online. The size was impressive and they tasted amazing. Will definitely order again!",
         "imageUrl": "https://placehold.co/400x300.png",
-        "date": "2024-10-20"
+        "date": "2025-10-20"
     },
     {
         "id": "r2",
@@ -15,7 +15,7 @@
         "rating": 4,
         "title": "Great Quality",
         "comment": "The quality of the prawns was excellent. Packaging was good and delivery was on time. A bit pricey, but worth it for the taste.",
-        "date": "2024-10-18"
+        "date": "2025-10-18"
     },
      {
         "id": "r3",
@@ -24,7 +24,7 @@
         "title": "Perfect for Grilling",
         "comment": "Made some amazing grilled pomfret with this. The fish was very fresh and cut perfectly. Highly recommend this seller.",
         "imageUrl": "https://placehold.co/400x300.png",
-        "date": "2024-09-15"
+        "date": "2025-09-15"
     },
     {
         "id": "r4",
@@ -32,6 +32,6 @@
         "rating": 5,
         "title": "Delicious and Sweet Crab Meat",
         "comment": "The mud crabs were live and very active. The meat was sweet and juicy, perfect for a spicy crab curry. Loved it!",
-        "date": "2024-08-05"
+        "date": "2025-08-05"
     }
 ]
