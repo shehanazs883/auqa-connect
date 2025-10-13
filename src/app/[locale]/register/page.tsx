@@ -1,4 +1,3 @@
-
 'use client'
 import { Button } from "@/components/ui/button";
 import {
@@ -14,11 +13,14 @@ import Link from "next/link";
 import { Logo } from "@/components/common/Logo";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 
 export default function RegisterPage() {
     const searchParams = useSearchParams();
     const role = searchParams.get('role') || 'buyer';
+    const [showPassword, setShowPassword] = useState(false);
 
   return (
     <div className="flex items-center justify-center min-h-screen py-12 px-4">
@@ -55,7 +57,16 @@ export default function RegisterPage() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" />
+              <div className="relative">
+                <Input id="password" type={showPassword ? "text" : "password"} />
+                 <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground"
+                >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
             <div className="grid gap-2">
               <Label>I am a...</Label>
