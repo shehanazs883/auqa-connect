@@ -127,9 +127,13 @@
               },
               "quantityKg": {
                 "type": "number"
+              },
+              "farmerId": {
+                "type": "string",
+                "description": "Denormalized farmer ID for querying."
               }
             },
-            "required": ["productId", "quantityKg"]
+            "required": ["productId", "quantityKg", "farmerId"]
           }
         },
         "totalAmount": {
@@ -208,3 +212,5 @@
       }
     }
 }
+
+    

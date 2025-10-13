@@ -1,3 +1,4 @@
+
 'use client';
 import { useMemo } from 'react';
 import { Button } from "@/components/ui/button";
@@ -24,11 +25,14 @@ import { useCollection, useUser, useFirestore, useMemoFirebase } from '@/firebas
 import { collection, query, where, orderBy, limit } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import type { UpcomingDelivery } from '@/lib/types';
+import { useDoc } from '@/firebase/firestore/use-doc';
+import { doc } from 'firebase/firestore';
+
 
 interface FirestoreOrder {
   id: string;
   buyerId: string;
-  products: { productId: string; quantityKg: number }[];
+  products: { productId: string; quantityKg: number, farmerId: string }[];
   totalAmount: number;
   orderDate: { seconds: number; nanoseconds: number; };
   status: 'Delivered' | 'Processing' | 'Cancelled' | 'Out for Delivery' | 'Shipped';
@@ -70,31 +74,33 @@ export default function FarmerDashboardPage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
 
-  // This should eventually query products owned by the farmer
-  const farmerProducts = FARMER_PRODUCTS;
+  const userDocRef = useMemoFirebase(() => {
+    if (firestore && user?.uid) {
+      return doc(firestore, 'users', user.uid);
+    }
+    return null;
+  }, [firestore, user?.uid]);
+  
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc(userDocRef);
 
-  const farmerProductIds = useMemo(() => new Set(farmerProducts.map(p => p.id)), [farmerProducts]);
+
+  const farmerProducts = useMemo(() => {
+      if (!user) return [];
+      return ALL_PRODUCTS.filter(p => p.farmer.id === user.uid);
+  }, [user]);
 
   const ordersQuery = useMemoFirebase(() => {
-    if (!firestore || !user?.uid) return null;
-    // Query for orders that contain at least one product sold by the current farmer.
-    // Firestore does not support 'in' queries on array members directly,
-    // so we'd fetch all and filter client side for this demo.
-    // A better schema would have farmerId on the order.
-    return query(collection(firestore, 'orders'));
-  }, [firestore, user?.uid]);
-
-  const { data: allOrders, isLoading: areOrdersLoading } = useCollection<FirestoreOrder>(ordersQuery);
-
-  const farmerOrders = useMemo(() => {
-    if (!allOrders || !user) return [];
-    return allOrders.filter(order =>
-      order.products.some(p => farmerProductIds.has(p.productId))
+    if (!firestore || !user?.uid || userProfile?.role !== 'farmer') return null;
+    return query(
+        collection(firestore, 'orders'), 
+        where('products', 'array-contains-any', farmerProducts.map(p => ({productId: p.id, farmerId: user.uid})))
     );
-  }, [allOrders, user, farmerProductIds]);
-  
+  }, [firestore, user?.uid, userProfile?.role, farmerProducts]);
+
+  const { data: farmerOrders, isLoading: areOrdersLoading } = useCollection<FirestoreOrder>(ordersQuery);
 
   const upcomingDeliveries = useMemo(() => {
+    if (!farmerOrders) return [];
     return farmerOrders
       .filter(o => o.status === 'Shipped' || o.status === 'Out for Delivery')
       .map(mapFirestoreOrderToUpcomingDelivery)
@@ -102,13 +108,14 @@ export default function FarmerDashboardPage() {
   }, [farmerOrders]);
 
   const totalRevenue = useMemo(() => {
+    if (!farmerOrders) return 0;
     return farmerOrders
         .filter(o => o.status === 'Delivered')
         .reduce((sum, order) => sum + order.totalAmount, 0);
   }, [farmerOrders]);
   
-  const totalOrders = farmerOrders.length;
-  const isLoading = isUserLoading || areOrdersLoading;
+  const totalOrders = farmerOrders?.length || 0;
+  const isLoading = isUserLoading || areOrdersLoading || isProfileLoading;
 
   if (isLoading) {
     return (
@@ -240,3 +247,5 @@ export default function FarmerDashboardPage() {
     </div>
   );
 }
+
+    

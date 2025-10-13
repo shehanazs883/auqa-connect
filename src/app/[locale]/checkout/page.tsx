@@ -19,6 +19,7 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { useCart } from '@/context/CartContext';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { sendOrderConfirmationSms } from '@/lib/notifications';
+import { ALL_PRODUCTS } from '@/lib/constants';
 
 export default function CheckoutPage() {
     const [paymentMethod, setPaymentMethod] = useState('card');
@@ -85,7 +86,14 @@ export default function CheckoutPage() {
 
         const orderData = {
             buyerId: user.uid,
-            products: cartItems.map(item => ({ productId: item.product.id, quantityKg: item.quantity })),
+            products: cartItems.map(item => {
+                const product = ALL_PRODUCTS.find(p => p.id === item.product.id);
+                return { 
+                    productId: item.product.id, 
+                    quantityKg: item.quantity,
+                    farmerId: product?.farmer.id || 'unknown'
+                };
+            }),
             totalAmount: total,
             paymentMethod: paymentMethod,
             orderDate: serverTimestamp(),
@@ -341,3 +349,5 @@ export default function CheckoutPage() {
         </div>
     );
 }
+
+    
