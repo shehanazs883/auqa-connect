@@ -51,7 +51,7 @@
     "categoryLabel": "Category",
     "priceRangeLabel": "Price Range (₹)",
     "locationLabel": "Location",
-    "locationPlaceholder": "e.g. Mangalore",
+    "locationPlaceholder": "e.g. Visakhapatnam",
     "applyButton": "Apply Filters",
     "clearButton": "Clear Filters",
     "categories": {
