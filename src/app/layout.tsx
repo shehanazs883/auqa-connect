@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
-import {NextIntlClientProvider, useMessages} from 'next-intl';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
@@ -11,15 +10,12 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({
-  children,
-  params: {locale},
+  children
 }: Readonly<{
   children: React.ReactNode;
-  params: {locale: string};
 }>) {
-  const messages = useMessages();
   return (
-    <html lang={locale} className="h-full">
+    <html lang="en" className="h-full">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -35,9 +31,7 @@ export default function RootLayout({
         )}
       >
         <FirebaseClientProvider>
-          <NextIntlClientProvider locale={locale} messages={messages}>
-            {children}
-          </NextIntlClientProvider>
+          {children}
         </FirebaseClientProvider>
         <Toaster />
       </body>
