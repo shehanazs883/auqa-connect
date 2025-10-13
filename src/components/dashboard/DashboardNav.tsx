@@ -19,7 +19,6 @@ import { useLocale } from "next-intl";
 
 const farmerNav = [
   { href: "/dashboard/farmer", label: "Dashboard", icon: LayoutGrid },
-  { href: "/dashboard/farmer/products", label: "My Products", icon: Package },
   { href: "/dashboard/farmer/add-product", label: "Add Product", icon: PlusCircle },
   { href: "/dashboard/farmer/orders", label: "Orders", icon: ListOrdered },
   { href: "/dashboard/farmer/price-suggestion", label: "AI Price Tool", icon: Sparkles },
