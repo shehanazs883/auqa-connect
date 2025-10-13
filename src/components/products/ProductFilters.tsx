@@ -8,19 +8,22 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
 import { Search, X } from 'lucide-react';
-
-const CATEGORIES = [
-    { id: "Fish", label: "Fish" },
-    { id: "Prawn", label: "Prawns & Shrimp" },
-    { id: "Crab", label: "Crabs" },
-    { id: "Dry Seafood", label: "Dry Seafood" },
-    { id: "Pickle", label: "Pickles" },
-    { id: "Ready to Fry", label: "Ready to Fry" },
-    { id: "Ready to Eat", label: "Ready to Eat" },
-    { id: "Other", label: "Other" },
-];
+import { useTranslations } from 'next-intl';
 
 export function ProductFilters({ onFilterChange }: { onFilterChange: (filters: any) => void }) {
+  const t = useTranslations('ProductFilters');
+
+  const CATEGORIES = [
+    { id: "Fish", label: t('categories.Fish') },
+    { id: "Prawn", label: t('categories.Prawn') },
+    { id: "Crab", label: t('categories.Crab') },
+    { id: "Dry Seafood", label: t('categories.DrySeafood') },
+    { id: "Pickle", label: t('categories.Pickle') },
+    { id: "Ready to Fry", label: t('categories.ReadyToFry') },
+    { id: "Ready to Eat", label: t('categories.ReadyToEat') },
+    { id: "Other", label: t('categories.Other') },
+  ];
+
   const [search, setSearch] = useState('');
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [priceRange, setPriceRange] = useState([0, 2500]);
@@ -69,13 +72,13 @@ export function ProductFilters({ onFilterChange }: { onFilterChange: (filters: a
   return (
     <Card className="sticky top-20">
       <CardHeader>
-        <CardTitle>Filter Products</CardTitle>
+        <CardTitle>{t('title')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input 
-            placeholder="Search seafood..." 
+            placeholder={t('searchPlaceholder')} 
             className="pl-10" 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -83,7 +86,7 @@ export function ProductFilters({ onFilterChange }: { onFilterChange: (filters: a
         </div>
 
         <div>
-          <Label className="font-semibold">Category</Label>
+          <Label className="font-semibold">{t('categoryLabel')}</Label>
           <div className="space-y-2 mt-2">
             {CATEGORIES.map(category => (
                  <div key={category.id} className="flex items-center space-x-2">
@@ -99,7 +102,7 @@ export function ProductFilters({ onFilterChange }: { onFilterChange: (filters: a
         </div>
 
         <div>
-            <Label className="font-semibold">Price Range (₹)</Label>
+            <Label className="font-semibold">{t('priceRangeLabel')}</Label>
             <Slider
                 value={priceRange}
                 max={2500}
@@ -114,10 +117,10 @@ export function ProductFilters({ onFilterChange }: { onFilterChange: (filters: a
         </div>
 
         <div>
-          <Label htmlFor="location" className="font-semibold">Location</Label>
+          <Label htmlFor="location" className="font-semibold">{t('locationLabel')}</Label>
           <Input 
             id="location" 
-            placeholder="e.g. Mangalore" 
+            placeholder={t('locationPlaceholder')} 
             className="mt-2"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
@@ -125,10 +128,10 @@ export function ProductFilters({ onFilterChange }: { onFilterChange: (filters: a
         </div>
         
         <div className="flex flex-col space-y-2">
-            <Button onClick={applyFilters}>Apply Filters</Button>
+            <Button onClick={applyFilters}>{t('applyButton')}</Button>
             <Button variant="ghost" onClick={clearFilters} className="flex items-center gap-2">
                 <X size={16}/>
-                Clear Filters
+                {t('clearButton')}
             </Button>
         </div>
       </CardContent>

@@ -26,7 +26,7 @@ export default function ProductsPage() {
     location: '',
   });
 
-  const t = useTranslations('HomePage');
+  const t = useTranslations('ProductsPage');
 
   const filteredProducts = useMemo(() => {
     return ALL_PRODUCTS.filter((product: Product) => {
@@ -80,8 +80,8 @@ export default function ProductsPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="text-center mb-8">
-        <h1 className="text-4xl font-bold font-headline">Our Fresh Selection</h1>
-        <p className="text-muted-foreground mt-2">Browse the best catch from our trusted farmers.</p>
+        <h1 className="text-4xl font-bold font-headline">{t('title')}</h1>
+        <p className="text-muted-foreground mt-2">{t('subtitle')}</p>
       </div>
       <div className="grid lg:grid-cols-4 gap-8">
         <div className="lg:col-span-1">
@@ -131,8 +131,8 @@ export default function ProductsPage() {
             </>
           ) : (
             <div className="flex flex-col items-center justify-center min-h-[500px] text-center bg-card p-8 rounded-lg">
-                <h3 className="text-2xl font-semibold">No Products Found</h3>
-                <p className="text-muted-foreground mt-2">Try adjusting your filters to find what you're looking for.</p>
+                <h3 className="text-2xl font-semibold">{t('noProductsTitle')}</h3>
+                <p className="text-muted-foreground mt-2">{t('noProductsSubtitle')}</p>
             </div>
           )}
         </div>

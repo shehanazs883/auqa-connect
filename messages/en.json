@@ -38,5 +38,31 @@
     "label": "Language",
     "en": "English",
     "te": "Telugu"
+  },
+  "ProductsPage": {
+    "title": "Our Fresh Selection",
+    "subtitle": "Browse the best catch from our trusted farmers.",
+    "noProductsTitle": "No Products Found",
+    "noProductsSubtitle": "Try adjusting your filters to find what you're looking for."
+  },
+  "ProductFilters": {
+    "title": "Filter Products",
+    "searchPlaceholder": "Search seafood...",
+    "categoryLabel": "Category",
+    "priceRangeLabel": "Price Range (₹)",
+    "locationLabel": "Location",
+    "locationPlaceholder": "e.g. Mangalore",
+    "applyButton": "Apply Filters",
+    "clearButton": "Clear Filters",
+    "categories": {
+      "Fish": "Fish",
+      "Prawn": "Prawns & Shrimp",
+      "Crab": "Crabs",
+      "Dry Seafood": "Dry Seafood",
+      "Pickle": "Pickles",
+      "Ready to Fry": "Ready to Fry",
+      "Ready to Eat": "Ready to Eat",
+      "Other": "Other"
+    }
   }
 }
