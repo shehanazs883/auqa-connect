@@ -1,4 +1,49 @@
-import type { Product, Order, Review } from './types';
+
+import type { Product, Order, Review, Farmer } from './types';
+import productsData from './data/products.json';
+import reviewsData from './data/reviews.json';
+import ordersData from './data/orders.json';
+import farmersData from './data/farmers.json';
+
+const allReviews: Review[] = reviewsData;
+const allFarmers: Farmer[] = farmersData;
+
+export const ALL_PRODUCTS: Product[] = productsData.map(p => {
+    const farmer = allFarmers.find(f => f.id === p.farmerId);
+    if (!farmer) {
+        throw new Error(`Farmer with id ${p.farmerId} not found for product ${p.id}`);
+    }
+    return {
+        ...p,
+        farmer: farmer,
+        reviews: allReviews.filter(r => p.reviewIds.includes(r.id)),
+    } as Product;
+});
+
+export const BUYER_ORDERS: Order[] = ordersData.map(o => {
+    const product = ALL_PRODUCTS.find(p => p.id === o.productId);
+     if (!product) {
+        throw new Error(`Product with id ${o.productId} not found for order ${o.id}`);
+    }
+    return {
+        id: o.id,
+        product: { 
+            id: product.id, 
+            name: product.name, 
+            imageUrl: product.imageUrl, 
+            type: product.type,
+            dataAiHint: product.dataAiHint
+        },
+        date: o.date,
+        status: o.status as Order['status'],
+        total: o.total,
+    };
+});
+
+
+export const FEATURED_PRODUCTS: Product[] = ALL_PRODUCTS.filter(p => ['p1', 'f4', 'c1', 's1'].includes(p.id));
+
+export const FARMER_PRODUCTS: Product[] = ALL_PRODUCTS.filter(p => ['p1', 'f6'].includes(p.id));
 
 export const USERS = [
     {
@@ -25,383 +70,3 @@ export const HOW_IT_WORKS = {
       { title: 'Get Delivery', description: 'Receive fresh seafood right at your doorstep.' },
     ],
 };
-
-const REVIEWS: Review[] = [
-    {
-        id: 'r1',
-        user: { name: 'Priya S.', avatarUrl: 'https://placehold.co/40x40.png' },
-        rating: 5,
-        title: 'Incredibly Fresh!',
-        comment: 'These were the freshest prawns I have ever bought online. The size was impressive and they tasted amazing. Will definitely order again!',
-        imageUrl: 'https://placehold.co/400x300.png',
-        date: '2023-10-20',
-    },
-    {
-        id: 'r2',
-        user: { name: 'Ravi Kumar', avatarUrl: 'https://placehold.co/40x40.png' },
-        rating: 4,
-        title: 'Great Quality',
-        comment: 'The quality of the prawns was excellent. Packaging was good and delivery was on time. A bit pricey, but worth it for the taste.',
-        date: '2023-10-18',
-    },
-     {
-        id: 'r3',
-        user: { name: 'Anjali M.', avatarUrl: 'https://placehold.co/40x40.png' },
-        rating: 5,
-        title: 'Perfect for Grilling',
-        comment: 'Made some amazing grilled pomfret with this. The fish was very fresh and cut perfectly. Highly recommend this seller.',
-        imageUrl: 'https://placehold.co/400x300.png',
-        date: '2023-09-15',
-    },
-    {
-        id: 'r4',
-        user: { name: 'Sandeep G.', avatarUrl: 'https://placehold.co/40x40.png' },
-        rating: 5,
-        title: 'Delicious and Sweet Crab Meat',
-        comment: 'The mud crabs were live and very active. The meat was sweet and juicy, perfect for a spicy crab curry. Loved it!',
-        date: '2023-08-05',
-    },
-];
-
-
-export const ALL_PRODUCTS: Product[] = [
-  // Crustaceans
-  {
-    id: 'p1',
-    name: 'Tiger Prawns',
-    type: 'Prawn',
-    price: 1200,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'tiger prawns',
-    availability: 'In Stock',
-    farmer: { name: 'Coastal Farms', location: 'Visakhapatnam' },
-    description: 'Large, succulent tiger prawns, known for their firm texture and bold stripes. Perfect for grilling, barbecues, or as a centerpiece in any seafood dish.',
-    reviews: [REVIEWS[0], REVIEWS[1]],
-  },
-  {
-    id: 'p2',
-    name: 'White Prawns',
-    type: 'Prawn',
-    price: 800,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'white prawns',
-    availability: 'In Stock',
-    farmer: { name: 'Godavari Catch', location: 'Bhimavaram' },
-    description: 'Versatile and popular, these white prawns have a sweet, mild flavor. Ideal for curries, stir-fries, and pasta dishes.',
-    reviews: [],
-  },
-  {
-    id: 'p3',
-    name: 'Scampi (Langoustine)',
-    type: 'Prawn',
-    price: 1500,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'scampi langoustine',
-    availability: 'In Stock',
-    farmer: { name: 'Deep Sea Fishery', location: 'Kakinada' },
-    description: 'A delicacy with a lobster-like taste and a tender texture. Best enjoyed simply grilled with garlic and butter to savor its unique flavor.',
-    reviews: [],
-  },
-  {
-    id: 'c1',
-    name: 'Mud Crab',
-    type: 'Crab',
-    price: 950,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'mud crab',
-    availability: 'In Stock',
-    farmer: { name: 'Krishna Delta Catch', location: 'Machilipatnam' },
-    description: 'Highly sought-after for its sweet, flaky, and moist meat. These crabs are perfect for rich and spicy dishes like Singapore chili crab or a traditional crab curry.',
-    reviews: [REVIEWS[3]],
-  },
-  {
-    id: 'c2',
-    name: 'Blue Swimming Crab',
-    type: 'Crab',
-    price: 600,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'blue crab',
-    availability: 'Out of Stock',
-    farmer: { name: 'Nellore Fisheries', location: 'Nellore' },
-    description: 'Known for its beautiful blue shell and sweet, delicate meat. A great choice for soups, salads, or light pasta dishes.',
-    reviews: [],
-  },
-  {
-    id: 'o1',
-    name: 'Lobster',
-    type: 'Other',
-    price: 2000,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'lobster seafood',
-    availability: 'In Stock',
-    farmer: { name: 'Ocean Treasures', location: 'Visakhapatnam' },
-    description: 'The king of crustaceans. Its meat is firm, sweet, and succulent. A true luxury that can be boiled, steamed, or grilled for a memorable meal.',
-    reviews: [],
-  },
-  // Fish
-  {
-    id: 'f1',
-    name: 'Rohu',
-    type: 'Fish',
-    price: 350,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'rohu fish',
-    availability: 'In Stock',
-    farmer: { name: 'Rajahmundry Fresh', location: 'Rajahmundry' },
-    description: 'A popular freshwater fish from the carp family. Its tender meat is a staple in many Indian households, perfect for making flavorful curries.',
-    reviews: [],
-  },
-  {
-    id: 'f2',
-    name: 'Catla',
-    type: 'Fish',
-    price: 400,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'catla fish',
-    availability: 'In Stock',
-    farmer: { name: 'Vijayawada Fisheries', location: 'Vijayawada' },
-    description: 'A large freshwater fish with a rich, oily texture and a distinct taste. It is often used in traditional spicy fish curries.',
-    reviews: [],
-  },
-  {
-    id: 'f3',
-    name: 'Tilapia',
-    type: 'Fish',
-    price: 300,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'tilapia fish',
-    availability: 'In Stock',
-    farmer: { name: 'Andhra Aqua', location: 'Guntur' },
-    description: 'A mild-flavored, lean fish that is easy to prepare. It is incredibly versatile and can be baked, fried, or grilled.',
-    reviews: [],
-  },
-  {
-    id: 'f4',
-    name: 'Pomfret (White)',
-    type: 'Fish',
-    price: 800,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'pomfret fish',
-    availability: 'In Stock',
-    farmer: { name: 'Ocean Treasures', location: 'Visakhapatnam' },
-    description: 'A prized seawater fish with soft, buttery flesh and a single bone, making it easy to eat. Excellent for frying or steaming.',
-    reviews: [REVIEWS[2]],
-  },
-  {
-    id: 'f5',
-    name: 'King Fish (Surmai)',
-    type: 'Fish',
-    price: 750,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'king fish',
-    availability: 'In Stock',
-    farmer: { name: 'Deep Sea Fishery', location: 'Kakinada' },
-    description: 'A popular and delicious fish with a firm, steak-like texture. It holds up well to various cooking methods, especially grilling and frying.',
-    reviews: [],
-  },
-  {
-    id: 'f6',
-    name: 'Mackerel (Bangda)',
-    type: 'Fish',
-    price: 300,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'mackerel fish',
-    availability: 'In Stock',
-    farmer: { name: 'Coastal Farms', location: 'Visakhapatnam' },
-    description: 'A flavorful, oily fish that is rich in omega-3 fatty acids. It has a strong, distinct taste and is great for curries or pan-frying.',
-    reviews: [],
-  },
-  {
-    id: 'f7',
-    name: 'Sardines',
-    type: 'Fish',
-    price: 250,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'sardines fish',
-    availability: 'In Stock',
-    farmer: { name: 'Nellore Catch', location: 'Nellore' },
-    description: 'Small, oily, and nutrient-dense fish. They are packed with flavor and are excellent when fried, grilled, or used in spicy curries.',
-    reviews: [],
-  },
-  {
-    id: 'f8',
-    name: 'Tuna (Fresh)',
-    type: 'Fish',
-    price: 900,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'tuna steak',
-    availability: 'Out of Stock',
-    farmer: { name: 'Vizag Deep Sea', location: 'Visakhapatnam' },
-    description: 'A saltwater fish with a firm and meaty texture. Fresh tuna is a delicacy often served as steaks or in sushi and sashimi.',
-    reviews: [],
-  },
-  // Shellfish & Cephalopods
-  {
-    id: 's1',
-    name: 'Squid (Calamari)',
-    type: 'Other',
-    price: 450,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'squid calamari',
-    availability: 'In Stock',
-    farmer: { name: 'Deep Sea Fishery', location: 'Kakinada' },
-    description: 'Tender and slightly sweet, squid is a favorite in many cuisines. It can be fried into crispy calamari rings, grilled, or added to seafood stews.',
-    reviews: [],
-  },
-  {
-    id: 's2',
-    name: 'Cuttlefish',
-    type: 'Other',
-    price: 500,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'cuttlefish seafood',
-    availability: 'In Stock',
-    farmer: { name: 'Machilipatnam Fisheries', location: 'Machilipatnam' },
-    description: 'Related to squid and octopus, cuttlefish has a firmer, meatier texture. It absorbs flavors well, making it great for curries and stir-fries.',
-    reviews: [],
-  },
-  {
-    id: 's3',
-    name: 'Octopus',
-    type: 'Other',
-    price: 700,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'octopus seafood',
-    availability: 'Out of Stock',
-    farmer: { name: 'Kakinada Catch', location: 'Kakinada' },
-    description: 'A delicacy known for its unique texture. When cooked properly, it is tender and flavorful. Often grilled, boiled, or used in salads.',
-    reviews: [],
-  },
-  {
-    id: 's4',
-    name: 'Clams',
-    type: 'Other',
-    price: 400,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'clams seafood',
-    availability: 'In Stock',
-    farmer: { name: 'Bhimavaram Shellfish', location: 'Bhimavaram' },
-    description: 'These bivalve mollusks have a briny, slightly sweet flavor. They are delicious in pasta sauces, soups, or steamed with garlic and herbs.',
-    reviews: [],
-  },
-  {
-    id: 's5',
-    name: 'Mussels',
-    type: 'Other',
-    price: 300,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'mussels seafood',
-    availability: 'Out of Stock',
-    farmer: { name: 'Godavari Catch', location: 'Rajahmundry' },
-    description: 'Plump and tender with a mild ocean flavor. Mussels are fantastic when steamed in a savory broth or added to seafood paella.',
-    reviews: [],
-  },
-  // Processed
-  {
-    id: 'v1',
-    name: 'Dried Prawns',
-    type: 'Dry Seafood',
-    price: 200,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'dried prawns',
-    availability: 'In Stock',
-    farmer: { name: 'Coastal Dried Foods', location: 'Kakinada' },
-    description: 'Sun-dried to intensify their flavor, these small prawns add a powerful umami punch to chutneys, stir-fries, and vegetable dishes.',
-    reviews: [],
-  },
-  {
-    id: 'v2',
-    name: 'Dried Fish (Bombay duck)',
-    type: 'Dry Seafood',
-    price: 150,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'dried fish',
-    availability: 'In Stock',
-    farmer: { name: 'Vizag Dry Fish', location: 'Visakhapatnam' },
-    description: 'Despite its name, this is a fish. When dried, it becomes crispy and is often served as a side dish or used to flavor curries.',
-    reviews: [],
-  },
-  {
-    id: 'v3',
-    name: 'Seafood Pickles',
-    type: 'Pickle',
-    price: 350,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'seafood pickle',
-    availability: 'In Stock',
-    farmer: { name: 'Andhra Pickles', location: 'Guntur' },
-    description: 'A fiery and tangy condiment made with prawns or fish, blended with traditional Andhra spices. A perfect accompaniment to any meal.',
-    reviews: [],
-  },
-  {
-    id: 'v4',
-    name: 'Marinated Prawns',
-    type: 'Ready to Eat',
-    price: 900,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'marinated prawns',
-    availability: 'In Stock',
-    farmer: { name: 'Ready-to-Cook Seafoods', location: 'Vijayawada' },
-    description: 'Save time with these prawns, which come pre-marinated in a delicious blend of herbs and spices. Simply pan-fry or grill for a quick meal.',
-    reviews: [],
-  },
-  {
-    id: 'v5',
-    name: 'Fish Fillets (Frozen)',
-    type: 'Ready to Fry',
-    price: 550,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'fish fillet',
-    availability: 'In Stock',
-    farmer: { name: 'Processed Foods Inc.', location: 'Visakhapatnam' },
-    description: 'Boneless and skinless fillets of basa or tilapia, individually quick-frozen to lock in freshness. Convenient and easy to cook.',
-    reviews: [],
-  },
-  {
-    id: 'v6',
-    name: 'Ready-to-Fry Fish',
-    type: 'Ready to Fry',
-    price: 600,
-    imageUrl: 'https://placehold.co/400x300.png',
-    dataAiHint: 'fried fish',
-    availability: 'In Stock',
-    farmer: { name: 'Quick Meals Co.', location: 'Vijayawada' },
-    description: 'Coated in a crispy, seasoned batter, these fish portions are ready to go straight from the freezer to the frying pan. Perfect for a quick snack or meal.',
-    reviews: [],
-  },
-];
-
-export const FEATURED_PRODUCTS: Product[] = ALL_PRODUCTS.filter(p => ['p1', 'f4', 'c1', 's1'].includes(p.id));
-
-export const FARMER_PRODUCTS: Product[] = ALL_PRODUCTS.filter(p => ['p1', 'f6'].includes(p.id));
-
-export const BUYER_ORDERS: Order[] = [
-    {
-        id: 'ORD-001',
-        product: { id: 'p1', name: 'Tiger Prawns', imageUrl: 'https://placehold.co/40x40.png', type: 'Prawn', dataAiHint: 'tiger prawns' },
-        date: '2023-10-26',
-        status: 'Delivered',
-        total: 2400,
-    },
-    {
-        id: 'ORD-002',
-        product: { id: 'f5', name: 'King Fish (Surmai)', imageUrl: 'https://placehold.co/40x40.png', type: 'Fish', dataAiHint: 'king fish' },
-        date: '2023-10-28',
-        status: 'Out for Delivery',
-        total: 1500,
-    },
-    {
-        id: 'ORD-003',
-        product: { id: 'c2', name: 'Blue Swimming Crab', imageUrl: 'https://placehold.co/40x40.png', type: 'Crab', dataAiHint: 'blue crab' },
-        date: '2023-10-20',
-        status: 'Cancelled',
-        total: 600,
-    },
-     {
-        id: 'ORD-004',
-        product: { id: 'f1', name: 'Rohu', imageUrl: 'https://placehold.co/40x40.png', type: 'Fish', dataAiHint: 'rohu fish' },
-        date: '2023-10-29',
-        status: 'Processing',
-        total: 700,
-    },
-];

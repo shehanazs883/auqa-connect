@@ -1,0 +1,93 @@
+
+[
+    {
+        "id": "farmer1",
+        "name": "Coastal Farms",
+        "location": "Visakhapatnam"
+    },
+    {
+        "id": "farmer2",
+        "name": "Godavari Catch",
+        "location": "Bhimavaram"
+    },
+    {
+        "id": "farmer3",
+        "name": "Deep Sea Fishery",
+        "location": "Kakinada"
+    },
+    {
+        "id": "farmer4",
+        "name": "Krishna Delta Catch",
+        "location": "Machilipatnam"
+    },
+    {
+        "id": "farmer5",
+        "name": "Nellore Fisheries",
+        "location": "Nellore"
+    },
+    {
+        "id": "farmer6",
+        "name": "Ocean Treasures",
+        "location": "Visakhapatnam"
+    },
+    {
+        "id": "farmer7",
+        "name": "Rajahmundry Fresh",
+        "location": "Rajahmundry"
+    },
+    {
+        "id": "farmer8",
+        "name": "Vijayawada Fisheries",
+        "location": "Vijayawada"
+    },
+    {
+        "id": "farmer9",
+        "name": "Andhra Aqua",
+        "location": "Guntur"
+    },
+    {
+        "id": "farmer10",
+        "name": "Nellore Catch",
+        "location": "Nellore"
+    },
+    {
+        "id": "farmer11",
+        "name": "Vizag Deep Sea",
+        "location": "Visakhapatnam"
+    },
+    {
+        "id": "farmer12",
+        "name": "Bhimavaram Shellfish",
+        "location": "Bhimavaram"
+    },
+    {
+        "id": "farmer13",
+        "name": "Coastal Dried Foods",
+        "location": "Kakinada"
+    },
+    {
+        "id": "farmer14",
+        "name": "Vizag Dry Fish",
+        "location": "Visakhapatnam"
+    },
+    {
+        "id": "farmer15",
+        "name": "Andhra Pickles",
+        "location": "Guntur"
+    },
+    {
+        "id": "farmer16",
+        "name": "Ready-to-Cook Seafoods",
+        "location": "Vijayawada"
+    },
+    {
+        "id": "farmer17",
+        "name": "Processed Foods Inc.",
+        "location": "Visakhapatnam"
+    },
+    {
+        "id": "farmer18",
+        "name": "Quick Meals Co.",
+        "location": "Vijayawada"
+    }
+]

@@ -1,0 +1,31 @@
+
+[
+    {
+        "id": "ORD-001",
+        "productId": "p1",
+        "date": "2023-10-26",
+        "status": "Delivered",
+        "total": 2400
+    },
+    {
+        "id": "ORD-002",
+        "productId": "f5",
+        "date": "2023-10-28",
+        "status": "Out for Delivery",
+        "total": 1500
+    },
+    {
+        "id": "ORD-003",
+        "productId": "c2",
+        "date": "2023-10-20",
+        "status": "Cancelled",
+        "total": 600
+    },
+     {
+        "id": "ORD-004",
+        "productId": "f1",
+        "date": "2023-10-29",
+        "status": "Processing",
+        "total": 700
+    }
+]

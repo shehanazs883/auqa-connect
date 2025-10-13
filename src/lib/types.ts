@@ -1,3 +1,4 @@
+
 export type Product = {
   id: string;
   name: string;
@@ -5,13 +6,16 @@ export type Product = {
   price: number;
   imageUrl: string;
   availability: 'In Stock' | 'Out of Stock';
-  farmer: {
-    name: string;
-    location: string;
-  };
+  farmer: Farmer;
   description: string;
   dataAiHint?: string;
   reviews?: Review[];
+};
+
+export type Farmer = {
+  id: string;
+  name: string;
+  location: string;
 };
 
 export type UserRole = 'farmer' | 'buyer';
