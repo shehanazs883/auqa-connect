@@ -99,10 +99,6 @@
       "type": "object",
       "description": "Represents an order placed by a buyer for a seafood product.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Order entity."
-        },
         "buyerId": {
           "type": "string",
           "description": "Reference to Buyer. (Relationship: Buyer 1:N Order)"
@@ -166,78 +162,29 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/farmers/{farmerId}",
-        "definition": {
-          "entityName": "Farmer",
-          "schema": {
-            "$ref": "#/backend/entities/Farmer"
-          },
-          "description": "Stores seafood farmer profiles. Includes parameters for individual farmer identification.",
-          "params": [
-            {
-              "name": "farmerId",
-              "description": "Unique identifier for the farmer."
-            }
-          ]
-        }
+      "/farmers/{farmerId}": {
+        "schema": {
+          "$ref": "#/entities/Farmer"
+        },
+        "description": "Stores seafood farmer profiles. Includes parameters for individual farmer identification."
       },
-      {
-        "path": "/buyers/{buyerId}",
-        "definition": {
-          "entityName": "Buyer",
-          "schema": {
-            "$ref": "#/backend/entities/Buyer"
-          },
-          "description": "Stores buyer profiles (hotels, households, retailers). Includes parameters for individual buyer identification.",
-          "params": [
-            {
-              "name": "buyerId",
-              "description": "Unique identifier for the buyer."
-            }
-          ]
-        }
+      "/buyers/{buyerId}": {
+        "schema": {
+          "$ref": "#/entities/Buyer"
+        },
+        "description": "Stores buyer profiles (hotels, households, retailers). Includes parameters for individual buyer identification."
       },
-      {
-        "path": "/farmers/{farmerId}/products/{productId}",
-        "definition": {
-          "entityName": "Product",
-          "schema": {
-            "$ref": "#/backend/entities/Product"
-          },
-          "description": "Stores seafood product listings created by farmers. Includes denormalized 'farmerId' for authorization independence.",
-          "params": [
-            {
-              "name": "farmerId",
-              "description": "Unique identifier for the farmer who owns the product."
-            },
-            {
-              "name": "productId",
-              "description": "Unique identifier for the product."
-            }
-          ]
-        }
+      "/farmers/{farmerId}/products/{productId}": {
+        "schema": {
+          "$ref": "#/entities/Product"
+        },
+        "description": "Stores seafood product listings created by farmers. Includes denormalized 'farmerId' for authorization independence."
       },
-      {
-        "path": "/orders/{orderId}",
-        "definition": {
-          "entityName": "Order",
-          "schema": {
-            "$ref": "#/backend/entities/Order"
-          },
-          "description": "Stores order information, linked to buyers. Contains a list of products in the order.",
-          "params": [
-            {
-              "name": "orderId",
-              "description": "Unique identifier for the order."
-            }
-          ]
-        }
+      "/orders/{orderId}": {
+        "schema": {
+          "$ref": "#/entities/Order"
+        },
+        "description": "Stores order information, linked to buyers. Contains a list of products in the order."
       }
-    ],
-    "reasoning": "The Firestore structure is designed to support a seafood marketplace connecting farmers and buyers. It prioritizes authorization independence, clarity, and scalability. User data (farmers and buyers) is stored in separate collections for clear segregation of roles and permissions. Products are associated with farmers using a subcollection to maintain a clear ownership structure and enable efficient queries. Orders are stored in a top-level collection and linked to buyers via a `buyerId`. This allows buyers to easily query their own orders without needing to know which farmer they bought from. Denormalization is applied by including a 'farmerId' in the 'products' collection, removing the necessity to make get() requests to parent 'farmers' documents and increasing speed and security.\n\nThis structure supports the required QAPs as follows:\n\n*   **Secure List Operations:** The segregation of users into separate collections (farmers, buyers) and the path-based ownership of products (`/farmers/{farmerId}/products/{productId}`) allow for secure and efficient list operations based on user roles and ownership. Orders are secured by checking if the `buyerId` in the document matches the requesting user's UID.\n*   **Authorization Independence:** The 'products' collection includes 'farmerId', denormalizing the association between products and farmers. This eliminates the need for `get()` calls in security rules to verify farmer ownership, ensuring authorization independence and enabling atomic operations.\n*   **Role-Based Access Control:** The structure allows for implementing role-based access control through security rules that check the user's role based on their presence in the 'farmers' or 'buyers' collections."
-  }
+    }
 }
-
-    
