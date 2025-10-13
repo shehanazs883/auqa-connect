@@ -34,7 +34,7 @@ interface FirestoreOrder {
   buyerId: string;
   products: { productId: string; quantityKg: number }[];
   totalAmount: number;
-  orderDate: { seconds: number; nanoseconds: number; };
+  orderDate: { seconds: number; nanoseconds: number; } | null;
   status: 'Delivered' | 'Processing' | 'Cancelled' | 'Out for Delivery';
 }
 
@@ -55,7 +55,7 @@ function mapFirestoreOrderToDisplayOrder(order: FirestoreOrder): Order | null {
       type: product.type,
       dataAiHint: product.dataAiHint,
     },
-    date: new Date(order.orderDate.seconds * 1000).toLocaleDateString(),
+    date: order.orderDate ? new Date(order.orderDate.seconds * 1000).toLocaleDateString() : 'Pending...',
     status: order.status,
     total: order.totalAmount,
   };
