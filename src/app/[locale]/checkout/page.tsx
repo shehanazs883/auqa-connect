@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,15 +10,13 @@ import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { CreditCard, Lock, Truck, Loader2 } from "lucide-react";
 import Image from 'next/image';
-import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
-import { addDoc, collection, serverTimestamp, doc } from 'firebase/firestore';
-import { useDoc } from '@/firebase/firestore/use-doc';
+import { useUser, useFirestore } from '@/firebase';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { useCart } from '@/context/CartContext';
-import { sendOrderConfirmationSms } from '@/lib/notifications';
 
 const LOCAL_PINCODES = ['12345', '53001', '53003'];
 
@@ -41,37 +39,10 @@ export default function CheckoutPage() {
     const { toast } = useToast();
     const router = useRouter();
     const { cartItems, clearCart } = useCart();
-    
-    const userDocRef = useMemoFirebase(() => {
-        if (firestore && user?.uid) {
-            return doc(firestore, 'users', user.uid);
-        }
-        return null;
-    }, [firestore, user?.uid]);
-    
-    const { data: userProfile } = useDoc(userDocRef);
 
     const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
     const shipping = subtotal > 0 ? 50 : 0;
     const total = subtotal + shipping;
-
-    useEffect(() => {
-        if (userProfile) {
-            setFirstName(userProfile.firstName || '');
-            setLastName(userProfile.lastName || '');
-            setPhone(userProfile.phone || '');
-        }
-    }, [userProfile]);
-
-    useEffect(() => {
-        if (LOCAL_PINCODES.includes(pincode)) {
-            setDeliveryEstimate('Today, within 4 hours');
-        } else if (pincode.length >= 5) {
-            setDeliveryEstimate('Within 24-48 hours');
-        } else {
-            setDeliveryEstimate('Enter pincode for estimate');
-        }
-    }, [pincode]);
 
     const handlePlaceOrder = async () => {
         if (!user) {
@@ -115,8 +86,6 @@ export default function CheckoutPage() {
             if (!firestore) throw new Error("Firestore is not initialized");
             const ordersCollection = collection(firestore, 'orders');
             const docRef = await addDoc(ordersCollection, orderData);
-
-            sendOrderConfirmationSms(phone, docRef.id, total);
 
             toast({
                 title: "Order Placed Successfully!",

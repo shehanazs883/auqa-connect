@@ -27,9 +27,9 @@ export function sendOrderConfirmationSms(phoneNumber: string, orderId: string, t
   //
   // try {
   //   const response = await fetch('https://api.sms-provider.com/send', {
-  -  //     method: 'POST',
+  //     method: 'POST',
   //     headers: {
-  -    //       'Authorization': `Bearer ${process.env.SMS_API_KEY}`,
+  //       'Authorization': `Bearer ${process.env.SMS_API_KEY}`,
   //       'Content-Type': 'application/json'
   //     },
   //     body: JSON.stringify({

@@ -13,10 +13,7 @@ import { useCart } from "@/context/CartContext";
 export default function CartPage() {
     const { cartItems, removeFromCart, updateQuantity } = useCart();
 
-    // Safely filter for items that have a product and a numeric price.
-    const validCartItems = cartItems.filter(item => item.product && typeof item.product.price === 'number');
-
-    const subtotal = validCartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+    const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
     const shipping = subtotal > 0 ? 50 : 0;
     const total = subtotal + shipping;
 
@@ -26,7 +23,7 @@ export default function CartPage() {
                 <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary">Your Shopping Cart</h1>
             </div>
 
-            {validCartItems.length > 0 ? (
+            {cartItems.length > 0 ? (
                 <div className="grid md:grid-cols-3 gap-12">
                     <div className="md:col-span-2">
                         <Card>
@@ -42,7 +39,7 @@ export default function CartPage() {
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
-                                        {validCartItems.map(item => (
+                                        {cartItems.map(item => (
                                             <TableRow key={item.product.id}>
                                                 <TableCell>
                                                     <div className="flex items-center gap-4">
