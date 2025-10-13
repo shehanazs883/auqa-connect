@@ -17,6 +17,13 @@ import {useTranslations} from 'next-intl';
 
 const PRODUCTS_PER_PAGE = 8;
 
+const CATEGORY_MAP: Record<string, Product['type'][]> = {
+  FreshSeafood: ['Fish', 'Prawn', 'Crab'],
+  ProcessedAndReady: ['Dry Seafood', 'Pickle', 'Ready to Fry', 'Ready to Eat'],
+  Other: ['Other'],
+};
+
+
 export default function ProductsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [filters, setFilters] = useState({
@@ -37,7 +44,7 @@ export default function ProductsPage() {
 
       const categoryMatch =
         filters.categories.length === 0 ||
-        filters.categories.includes(product.type);
+        filters.categories.some(cat => CATEGORY_MAP[cat]?.includes(product.type));
 
       const priceMatch =
         product.price >= filters.priceRange[0] &&

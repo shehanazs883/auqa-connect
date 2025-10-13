@@ -14,13 +14,8 @@ export function ProductFilters({ onFilterChange }: { onFilterChange: (filters: a
   const t = useTranslations('ProductFilters');
 
   const CATEGORIES = [
-    { id: "Fish", label: t('categories.Fish') },
-    { id: "Prawn", label: t('categories.Prawn') },
-    { id: "Crab", label: t('categories.Crab') },
-    { id: "Dry Seafood", label: t('categories.DrySeafood') },
-    { id: "Pickle", label: t('categories.Pickle') },
-    { id: "Ready to Fry", label: t('categories.ReadyToFry') },
-    { id: "Ready to Eat", label: t('categories.ReadyToEat') },
+    { id: "FreshSeafood", label: t('categories.FreshSeafood') },
+    { id: "ProcessedAndReady", label: t('categories.ProcessedAndReady') },
     { id: "Other", label: t('categories.Other') },
   ];
 

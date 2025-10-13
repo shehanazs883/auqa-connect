@@ -55,13 +55,8 @@
     "applyButton": "Apply Filters",
     "clearButton": "Clear Filters",
     "categories": {
-      "Fish": "Fish",
-      "Prawn": "Prawn",
-      "Crab": "Crab",
-      "DrySeafood": "Dry Seafood",
-      "Pickle": "Pickles",
-      "ReadyToFry": "Ready to Fry",
-      "ReadyToEat": "Ready to Eat",
+      "FreshSeafood": "Fresh Seafood",
+      "ProcessedAndReady": "Processed & Ready",
       "Other": "Other"
     }
   }
