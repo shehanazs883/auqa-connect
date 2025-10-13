@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -22,13 +23,14 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Sparkles, IndianRupee, Lightbulb } from "lucide-react";
+import { Loader2, Sparkles, IndianRupee, Lightbulb, ImagePlus } from "lucide-react";
 
 const formSchema = z.object({
   productName: z.string().min(2, "Product name is required."),
@@ -37,11 +39,13 @@ const formSchema = z.object({
   weightInKg: z.coerce.number().min(0.1, "Weight must be greater than 0."),
   availability: z.string().min(1, "Please select availability."),
   quality: z.string().min(1, "Please select quality."),
+  photo: z.any().optional(),
 });
 
 export function PriceSuggestionForm() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<SuggestSeafoodPriceOutput | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -56,11 +60,29 @@ export function PriceSuggestionForm() {
     },
   });
 
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
     setResult(null);
+
+    let photoDataUri: string | undefined;
+    if (imagePreview) {
+      photoDataUri = imagePreview;
+    }
+    
     try {
-      const suggestion = await suggestSeafoodPrice(values as SuggestSeafoodPriceInput);
+      const input: SuggestSeafoodPriceInput = { ...values, photoDataUri };
+      const suggestion = await suggestSeafoodPrice(input);
       setResult(suggestion);
     } catch (error) {
       console.error("Error getting price suggestion:", error);
@@ -78,6 +100,31 @@ export function PriceSuggestionForm() {
     <div className="grid md:grid-cols-2 gap-8">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <FormField
+            control={form.control}
+            name="photo"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Product Photo</FormLabel>
+                <FormControl>
+                    <div className="relative flex justify-center items-center w-full h-40 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50">
+                        <Input id="picture" type="file" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onChange={handleImageChange} accept="image/*" />
+                        {imagePreview ? (
+                            <Image src={imagePreview} alt="Image preview" fill className="object-contain rounded-lg p-2"/>
+                        ) : (
+                            <div className="text-center text-muted-foreground">
+                                <ImagePlus className="mx-auto h-8 w-8 mb-2"/>
+                                <p className="text-sm">Click to upload a photo</p>
+                            </div>
+                        )}
+                    </div>
+                </FormControl>
+                <FormDescription>A clear photo helps the AI give a better suggestion.</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
           <FormField
             control={form.control}
             name="productName"

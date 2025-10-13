@@ -20,6 +20,9 @@ const SuggestSeafoodPriceInputSchema = z.object({
   weightInKg: z.number().describe('The weight of the seafood in kilograms.'),
   availability: z.string().describe('The availability of the seafood (e.g., seasonal, year-round).'),
   quality: z.string().describe('The quality of the seafood (e.g., fresh, frozen).'),
+  photoDataUri: z.string().optional().describe(
+    "A photo of the product, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+  ),
 });
 export type SuggestSeafoodPriceInput = z.infer<typeof SuggestSeafoodPriceInputSchema>;
 
@@ -47,8 +50,11 @@ const suggestSeafoodPricePrompt = ai.definePrompt({
   Weight (kg): {{{weightInKg}}}
   Availability: {{{availability}}}
   Quality: {{{quality}}}
+  {{#if photoDataUri}}
+  Photo: {{media url=photoDataUri}}
+  {{/if}}
 
-  Consider current market prices in the specified location, seasonality, and other relevant factors specific to the Indian market.
+  Consider current market prices in the specified location, seasonality, the visual appearance of the product in the photo, and other relevant factors specific to the Indian market.
 
   Format your response as a JSON object with \"suggestedPricePerKg\" (a number) and \"reasoning\" (a string) fields.
   `,
