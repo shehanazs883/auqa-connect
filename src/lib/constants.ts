@@ -1,3 +1,4 @@
+
 import type { Product, Order } from './types';
 
 export const USERS = [
@@ -36,7 +37,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'tiger prawns',
     availability: 'In Stock',
-    farmer: { name: 'Coastal Farms', location: 'Mangalore' },
+    farmer: { name: 'Coastal Farms', location: 'Visakhapatnam' },
     description: 'Large prawns with striped shells, perfect for grilling.'
   },
   {
@@ -47,7 +48,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'white prawns',
     availability: 'In Stock',
-    farmer: { name: 'Kerala Catch', location: 'Kochi' },
+    farmer: { name: 'Godavari Catch', location: 'Bhimavaram' },
     description: 'Common freshwater or seawater prawns, versatile for curries.'
   },
   {
@@ -58,7 +59,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'scampi langoustine',
     availability: 'In Stock',
-    farmer: { name: 'Deep Sea Fishery', location: 'Goa' },
+    farmer: { name: 'Deep Sea Fishery', location: 'Kakinada' },
     description: 'Known as lobsterette, with a soft shell and delicate flavor.'
   },
   {
@@ -69,7 +70,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'mud crab',
     availability: 'In Stock',
-    farmer: { name: 'Sundarban Catch', location: 'Kolkata' },
+    farmer: { name: 'Krishna Delta Catch', location: 'Machilipatnam' },
     description: 'Popular for its sweet, juicy meat, ideal for crab masala.'
   },
   {
@@ -80,7 +81,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'blue crab',
     availability: 'Out of Stock',
-    farmer: { name: 'Chennai Fisheries', location: 'Chennai' },
+    farmer: { name: 'Nellore Fisheries', location: 'Nellore' },
     description: 'Smaller, blue-colored crabs with sweet, flaky meat.'
   },
   {
@@ -91,7 +92,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'lobster seafood',
     availability: 'In Stock',
-    farmer: { name: 'Ocean Treasures', location: 'Mumbai' },
+    farmer: { name: 'Ocean Treasures', location: 'Visakhapatnam' },
     description: 'Premium seafood with firm, succulent meat.'
   },
   // Fish
@@ -103,7 +104,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'rohu fish',
     availability: 'In Stock',
-    farmer: { name: 'Ganges Fresh', location: 'Varanasi' },
+    farmer: { name: 'Rajahmundry Fresh', location: 'Rajahmundry' },
     description: 'A freshwater fish, widely farmed and popular in curries.'
   },
   {
@@ -114,7 +115,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'catla fish',
     availability: 'In Stock',
-    farmer: { name: 'Bengal Fisheries', location: 'Kolkata' },
+    farmer: { name: 'Vijayawada Fisheries', location: 'Vijayawada' },
     description: 'A species of Indian carp with a meaty texture.'
   },
   {
@@ -125,7 +126,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'tilapia fish',
     availability: 'In Stock',
-    farmer: { name: 'Andhra Aqua', location: 'Vijayawada' },
+    farmer: { name: 'Andhra Aqua', location: 'Guntur' },
     description: 'A common farm-raised fish with a mild taste.'
   },
   {
@@ -136,7 +137,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'pomfret fish',
     availability: 'In Stock',
-    farmer: { name: 'Ocean Treasures', location: 'Mumbai' },
+    farmer: { name: 'Ocean Treasures', location: 'Visakhapatnam' },
     description: 'Delicate flavor, perfect for grilling or pan-frying.'
   },
   {
@@ -147,7 +148,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'king fish',
     availability: 'In Stock',
-    farmer: { name: 'Deep Sea Fishery', location: 'Goa' },
+    farmer: { name: 'Deep Sea Fishery', location: 'Kakinada' },
     description: 'A premium marine fish with firm, oily flesh.'
   },
   {
@@ -158,7 +159,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'mackerel fish',
     availability: 'In Stock',
-    farmer: { name: 'Coastal Farms', location: 'Mangalore' },
+    farmer: { name: 'Coastal Farms', location: 'Visakhapatnam' },
     description: 'An oily fish, rich in omega-3 fatty acids.'
   },
   {
@@ -169,7 +170,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'sardines fish',
     availability: 'In Stock',
-    farmer: { name: 'Kerala Catch', location: 'Kochi' },
+    farmer: { name: 'Nellore Catch', location: 'Nellore' },
     description: 'Small, affordable, and highly nutritious fish.'
   },
   {
@@ -180,7 +181,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'tuna steak',
     availability: 'Out of Stock',
-    farmer: { name: 'Lakshadweep Catch', location: 'Kavaratti' },
+    farmer: { name: 'Vizag Deep Sea', location: 'Visakhapatnam' },
     description: 'Popular for steaks and sushi, with a meaty texture.'
   },
   // Shellfish & Cephalopods
@@ -192,7 +193,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'squid calamari',
     availability: 'In Stock',
-    farmer: { name: 'Deep Sea Fishery', location: 'Goa' },
+    farmer: { name: 'Deep Sea Fishery', location: 'Kakinada' },
     description: 'Soft rings commonly used in fried snacks and grills.'
   },
   {
@@ -203,7 +204,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'cuttlefish seafood',
     availability: 'In Stock',
-    farmer: { name: 'Chennai Fisheries', location: 'Chennai' },
+    farmer: { name: 'Machilipatnam Fisheries', location: 'Machilipatnam' },
     description: 'Similar to squid but with a softer, meatier texture.'
   },
   {
@@ -214,7 +215,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'octopus seafood',
     availability: 'Out of Stock',
-    farmer: { name: 'Kerala Catch', location: 'Kochi' },
+    farmer: { name: 'Kakinada Catch', location: 'Kakinada' },
     description: 'A unique taste and texture, used in various global cuisines.'
   },
   {
@@ -225,7 +226,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'clams seafood',
     availability: 'In Stock',
-    farmer: { name: 'Goan Shellfish', location: 'Goa' },
+    farmer: { name: 'Bhimavaram Shellfish', location: 'Bhimavaram' },
     description: 'Edible shellfish, commonly used in curries and soups.'
   },
   {
@@ -236,7 +237,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'mussels seafood',
     availability: 'Out of Stock',
-    farmer: { name: 'Kerala Catch', location: 'Kochi' },
+    farmer: { name: 'Godavari Catch', location: 'Rajahmundry' },
     description: 'Found in shells, with mildly sweet and tender meat.'
   },
   // Processed
@@ -248,7 +249,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'dried prawns',
     availability: 'In Stock',
-    farmer: { name: 'Coastal Dried Foods', location: 'Rameswaram' },
+    farmer: { name: 'Coastal Dried Foods', location: 'Kakinada' },
     description: 'Sun-dried for a longer shelf life and concentrated flavor.'
   },
   {
@@ -259,7 +260,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'dried fish',
     availability: 'In Stock',
-    farmer: { name: 'Mumbai Dry Fish', location: 'Mumbai' },
+    farmer: { name: 'Vizag Dry Fish', location: 'Visakhapatnam' },
     description: 'Used in pickles, curries, and as a side dish.'
   },
   {
@@ -281,7 +282,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'marinated prawns',
     availability: 'In Stock',
-    farmer: { name: 'Ready-to-Cook Seafoods', location: 'Pune' },
+    farmer: { name: 'Ready-to-Cook Seafoods', location: 'Vijayawada' },
     description: 'Pre-spiced and ready to cook for your convenience.'
   },
   {
@@ -303,7 +304,7 @@ export const ALL_PRODUCTS: Product[] = [
     imageUrl: 'https://placehold.co/400x300.png',
     dataAiHint: 'fried fish',
     availability: 'In Stock',
-    farmer: { name: 'Quick Meals Co.', location: 'Bangalore' },
+    farmer: { name: 'Quick Meals Co.', location: 'Vijayawada' },
     description: 'Breaded or masala-coated fish, ready for the frying pan.'
   },
 ];
