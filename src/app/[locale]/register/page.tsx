@@ -15,16 +15,20 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { useAuth } from "@/firebase";
+import { useAuth, useFirestore } from "@/firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
+import { doc, setDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 
 export default function RegisterPage() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const { toast } = useToast();
+    const firestore = useFirestore();
 
     const [role, setRole] = useState(searchParams.get('role') || 'buyer');
     const [email, setEmail] = useState('');
@@ -43,7 +47,32 @@ export default function RegisterPage() {
         setLoading(true);
         setError(null);
         try {
-            await createUserWithEmailAndPassword(auth, email, password);
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+
+            // Create user profile in Firestore
+            const userProfile = {
+                uid: user.uid,
+                firstName,
+                lastName,
+                email: user.email,
+                role,
+            };
+            
+            const userDocRef = doc(firestore, "users", user.uid);
+
+            // Non-blocking write to Firestore
+            setDoc(userDocRef, userProfile).catch(error => {
+                errorEmitter.emit(
+                    'permission-error',
+                    new FirestorePermissionError({
+                        path: userDocRef.path,
+                        operation: 'create',
+                        requestResourceData: userProfile,
+                    })
+                 )
+            });
+
             toast({
                 title: "Account Created!",
                 description: "You have been successfully registered.",
