@@ -33,7 +33,7 @@ export default function CheckoutPage() {
     const [pincode, setPincode] = useState('');
     const [phone, setPhone] = useState('');
 
-    const [deliveryEstimate, setDeliveryEstimate] = useState('Enter pincode for estimate');
+    const [deliveryEstimate, setDeliveryEstimate] = useState('Calculating...');
 
     const { user } = useUser();
     const firestore = useFirestore();
@@ -57,6 +57,17 @@ export default function CheckoutPage() {
             setPhone(userProfile.phone || '');
         }
     }, [userProfile]);
+
+    useEffect(() => {
+        const today = new Date();
+        const deliveryDate = new Date(today);
+        deliveryDate.setDate(today.getDate() + 5); // 5 days from now
+        setDeliveryEstimate(deliveryDate.toLocaleDateString('en-IN', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+        }));
+    }, []);
 
 
     const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
@@ -349,5 +360,3 @@ export default function CheckoutPage() {
         </div>
     );
 }
-
-    
