@@ -3,6 +3,7 @@ import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 import {NextIntlClientProvider, useMessages} from 'next-intl';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
   title: 'AquaConnect - Seafood Farmer Marketplace',
@@ -33,9 +34,11 @@ export default function RootLayout({
           'bg-background'
         )}
       >
-        <NextIntlClientProvider locale={locale} messages={messages}>
-          {children}
-        </NextIntlClientProvider>
+        <FirebaseClientProvider>
+          <NextIntlClientProvider locale={locale} messages={messages}>
+            {children}
+          </NextIntlClientProvider>
+        </FirebaseClientProvider>
         <Toaster />
       </body>
     </html>

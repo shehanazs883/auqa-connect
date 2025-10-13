@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Logo } from './Logo';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, Languages, ShoppingCart, User } from 'lucide-react';
+import { Menu, Languages, ShoppingCart, User, LogOut } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
@@ -13,10 +13,13 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
 import { useLocale } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
+import { useAuth, useUser } from '@/firebase';
+import { getAuth, signOut } from 'firebase/auth';
 
 
 export function Header() {
@@ -25,6 +28,19 @@ export function Header() {
   const locale = useLocale();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      // You can redirect the user to the homepage or login page after logout
+      router.push(`/${locale}`);
+    } catch (error) {
+      console.error('Error signing out: ', error);
+    }
+  };
 
   const navLinks = [
     { href: '/products', label: t('products') },
@@ -84,21 +100,40 @@ export function Header() {
                     <span className="sr-only">View Cart</span>
                 </Link>
             </Button>
+            
+            {!isUserLoading && user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon">
+                        <User className="h-5 w-5" />
+                        <span className="sr-only">User Menu</span>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuItem asChild>
+                      <Link href="/dashboard/buyer">My Orders</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/dashboard/buyer/profile">Profile</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                     <DropdownMenuItem onClick={handleLogout} className="flex items-center">
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Logout
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <>
+                <Button variant="ghost" asChild>
+                  <Link href="/login">{t('login')}</Link>
+                </Button>
+                <Button className="bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
+                  <Link href="/register">{t('register')}</Link>
+                </Button>
+              </>
+            )}
 
-            <Button variant="ghost" size="icon" asChild>
-                <Link href="/dashboard/buyer">
-                    <User className="h-5 w-5" />
-                    <span className="sr-only">Dashboard</span>
-                </Link>
-            </Button>
-
-
-          <Button variant="ghost" asChild>
-            <Link href="/login">{t('login')}</Link>
-          </Button>
-          <Button className="bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
-            <Link href="/register">{t('register')}</Link>
-          </Button>
 
           <Sheet>
             <SheetTrigger asChild>
