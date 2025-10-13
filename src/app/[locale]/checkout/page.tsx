@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { CreditCard, Lock, Milestone, Truck } from "lucide-react";
+import { CreditCard, Lock, Truck } from "lucide-react";
+import Image from 'next/image';
 
 const LOCAL_PINCODES = ['12345', '53001', '53003'];
 
@@ -97,14 +98,47 @@ export default function CheckoutPage() {
                                         <span className="text-sm text-muted-foreground">Pay with your Visa, Mastercard, or RuPay card.</span>
                                      </div>
                                 </Label>
-                                <Label className="flex items-center gap-4 border rounded-md p-4 cursor-pointer hover:bg-accent/50 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5">
-                                     <RadioGroupItem value="upi" id="upi" />
-                                     <Milestone className="h-6 w-6" />
-                                     <div className="grid gap-1.5">
-                                        <span className="font-medium">UPI</span>
-                                        <span className="text-sm text-muted-foreground">Pay with any UPI app like Google Pay, PhonePe.</span>
-                                     </div>
-                                </Label>
+                                
+                                <div className="border rounded-md has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5">
+                                    <Label className="flex items-center gap-4 p-4 cursor-pointer hover:bg-accent/50 ">
+                                        <RadioGroupItem value="upi" id="upi" />
+                                        <div className="w-6 h-6 flex items-center justify-center">
+                                            <svg width="48" height="16" viewBox="0 0 48 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M2.10938 10.25H4.26562V13H6.28125V2.75H4.26562V5.5H2.10938V2.75H0.09375V13H2.10938V10.25Z" fill="#595959"/>
+                                                <path d="M12.0156 2.75H9.28125L6.89062 8.75V2.75H4.875V13H6.89062L9.28125 6.875V13H11.2969L11.3281 13H12.0156V2.75Z" fill="#595959"/>
+                                                <path d="M13.6094 2.75V13H15.625V5.5H17.7812V13H19.7969V5.5H21.9531V13H23.9688V2.75H13.6094Z" fill="#595959"/>
+                                                <path d="M28.7188 13H31.1406L28.1875 2.75H25.75L22.8125 13H25.2188L25.8281 11.1562H28.1094L28.7188 13ZM26.2344 9.39062L27.4219 5.71875L28.6094 9.39062H26.2344Z" fill="#F26522"/>
+                                                <path d="M37.3438 11.2344V2.75H35.3281V11.2344C35.3281 12.0312 34.7031 12.3906 33.7969 12.3906C32.8906 12.3906 32.2656 12.0312 32.2656 11.2344V2.75H30.25V11.2344C30.25 12.6094 30.9844 13.5 32.7031 13.5C33.6406 13.5 34.3438 13.25 34.7969 12.8281C35.2188 13.25 35.9531 13.5 36.8594 13.5C38.5781 13.5 39.3594 12.6094 39.3594 11.2344V2.75H37.3438Z" fill="#F26522"/>
+                                                <path d="M48 2.75H45.2656L42.875 8.75V2.75H40.8594V13H42.875L45.2656 6.875V13H47.2812L47.3125 13H48V2.75Z" fill="#F26522"/>
+                                            </svg>
+                                        </div>
+                                        <div className="grid gap-1.5 flex-1">
+                                            <span className="font-medium">UPI</span>
+                                            <span className="text-sm text-muted-foreground">Pay with any UPI app</span>
+                                        </div>
+                                    </Label>
+                                    {paymentMethod === 'upi' && (
+                                        <div className="p-4 pt-0 animate-in fade-in-20">
+                                            <Separator className="mb-4"/>
+                                            <p className="text-sm text-muted-foreground mb-4">Select your preferred UPI app:</p>
+                                            <div className="flex items-center gap-4">
+                                                <div className="flex flex-col items-center gap-2 cursor-pointer">
+                                                    <Image src="https://picsum.photos/seed/gpay/64/64" alt="Google Pay" width={48} height={48} className="rounded-full border" data-ai-hint="google pay logo" />
+                                                    <span className="text-xs font-medium">Google Pay</span>
+                                                </div>
+                                                <div className="flex flex-col items-center gap-2 cursor-pointer">
+                                                    <Image src="https://picsum.photos/seed/phonepe/64/64" alt="PhonePe" width={48} height={48} className="rounded-full border" data-ai-hint="phonepe logo" />
+                                                    <span className="text-xs font-medium">PhonePe</span>
+                                                </div>
+                                                <div className="flex flex-col items-center gap-2 cursor-pointer">
+                                                    <Image src="https://picsum.photos/seed/fampay/64/64" alt="FamPay" width={48} height={48} className="rounded-full border" data-ai-hint="fampay logo" />
+                                                    <span className="text-xs font-medium">FamPay</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                                
                                 <Label className="flex items-center gap-4 border rounded-md p-4 cursor-pointer hover:bg-accent/50 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5">
                                      <RadioGroupItem value="cod" id="cod" />
                                      <div className="h-6 w-6 font-bold text-lg flex items-center justify-center">₹</div>
@@ -183,3 +217,5 @@ export default function CheckoutPage() {
         </div>
     );
 }
+
+    
