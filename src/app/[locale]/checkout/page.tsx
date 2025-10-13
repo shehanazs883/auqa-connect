@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { CreditCard, Lock, Milestone } from "lucide-react"; // Using Milestone for UPI
+import { CreditCard, Lock, Milestone, Truck } from "lucide-react"; // Using Milestone for UPI
 
 export default function CheckoutPage() {
     const [paymentMethod, setPaymentMethod] = useState('card');
@@ -138,7 +138,17 @@ export default function CheckoutPage() {
                                 <p>₹{total.toFixed(0)}</p>
                             </div>
                         </CardContent>
-                        <CardFooter className="flex-col items-stretch space-y-4">
+                        <Separator />
+                         <CardContent className="pt-4">
+                            <div className="flex items-center text-sm text-muted-foreground">
+                                <Truck className="h-5 w-5 mr-3 text-primary" />
+                                <div>
+                                    <p className="font-semibold text-foreground">Estimated Delivery</p>
+                                    <p>Within 24-48 hours</p>
+                                </div>
+                            </div>
+                        </CardContent>
+                        <CardFooter className="flex-col items-stretch space-y-4 mt-2">
                             <Button className="w-full" size="lg">
                                 Place Order
                             </Button>
