@@ -66,6 +66,7 @@ export default function CheckoutPage() {
             weekday: 'long',
             day: 'numeric',
             month: 'long',
+            year: 'numeric'
         }));
     }, []);
 
