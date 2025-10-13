@@ -31,15 +31,17 @@ const buyerNav = [
 
 export function DashboardNav() {
   const pathname = usePathname();
-  const isFarmer = pathname.includes("/farmer");
+  // Remove locale from pathname
   const locale = useLocale();
+  const pathWithoutLocale = pathname.replace(`/${locale}`, '');
+  const isFarmer = pathWithoutLocale.includes("/farmer");
 
   const navItems = isFarmer ? farmerNav : buyerNav;
 
   const NavLink = ({ href, label, icon: Icon }: (typeof navItems)[0]) => (
-    <Link href={`/${locale}${href}`}>
+    <Link href={href}>
       <Button
-        variant={pathname.endsWith(href) ? "default" : "ghost"}
+        variant={pathWithoutLocale.endsWith(href) ? "default" : "ghost"}
         className="w-full justify-start"
       >
         <Icon className="mr-2 h-4 w-4" />

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Logo } from './Logo';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, Languages, ShoppingCart } from 'lucide-react';
+import { Menu, Languages, ShoppingCart, User } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
@@ -84,6 +84,14 @@ export function Header() {
                     <span className="sr-only">View Cart</span>
                 </Link>
             </Button>
+
+            <Button variant="ghost" size="icon" asChild>
+                <Link href="/dashboard/buyer">
+                    <User className="h-5 w-5" />
+                    <span className="sr-only">Dashboard</span>
+                </Link>
+            </Button>
+
 
           <Button variant="ghost" asChild>
             <Link href="/login">{t('login')}</Link>
