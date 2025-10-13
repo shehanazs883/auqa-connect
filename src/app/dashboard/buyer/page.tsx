@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Card,
   CardContent,
@@ -16,8 +18,19 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { BUYER_ORDERS } from "@/lib/constants";
 import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 
 export default function BuyerDashboardPage() {
+  const { toast } = useToast();
+
+  const handleFeedbackClick = () => {
+    toast({
+      title: "Feedback Submitted!",
+      description: "Thank you for your feedback.",
+    });
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -35,6 +48,7 @@ export default function BuyerDashboardPage() {
               <TableHead>Date</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Total</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -69,6 +83,13 @@ export default function BuyerDashboardPage() {
                   </Badge>
                 </TableCell>
                 <TableCell className="text-right">₹{order.total.toFixed(0)}</TableCell>
+                <TableCell className="text-right">
+                  {order.status === "Delivered" && (
+                    <Button variant="outline" size="sm" onClick={handleFeedbackClick}>
+                      Leave Feedback
+                    </Button>
+                  )}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
