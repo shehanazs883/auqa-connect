@@ -13,6 +13,7 @@ import { useCart } from "@/context/CartContext";
 export default function CartPage() {
     const { cartItems, removeFromCart, updateQuantity } = useCart();
 
+    // Safely filter for items that have a product and a numeric price.
     const validCartItems = cartItems.filter(item => item.product && typeof item.product.price === 'number');
 
     const subtotal = validCartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
