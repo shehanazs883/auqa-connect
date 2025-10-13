@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -8,6 +9,7 @@ import type { Product } from '@/lib/types';
 import { MapPin, ShoppingCart, Tag, Star } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
+import { useCart } from '@/context/CartContext';
 
 interface ProductCardProps {
   product: Product;
@@ -22,12 +24,14 @@ function getAverageRating(reviews: any[]) {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { toast } = useToast();
+  const { addToCart } = useCart();
   const isAvailable = product.availability === 'In Stock';
   const averageRating = getAverageRating(product.reviews || []);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    addToCart(product);
     toast({
       title: 'Added to Cart!',
       description: `${product.name} has been added to your cart.`,

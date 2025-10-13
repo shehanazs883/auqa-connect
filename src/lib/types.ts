@@ -12,6 +12,11 @@ export type Product = {
   reviews?: Review[];
 };
 
+export type CartItem = {
+  product: Product;
+  quantity: number;
+}
+
 export type Farmer = {
   id: string;
   name: string;

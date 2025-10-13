@@ -1,45 +1,20 @@
 
 'use client';
 
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
-import { ALL_PRODUCTS } from "@/lib/constants";
 import { X, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import type { Product } from "@/lib/types";
-
-// Define a type for cart items
-type CartItem = {
-    product: Product;
-    quantity: number;
-};
-
-// Initial cart items data
-const initialCartItemsData = [
-    {
-        product: ALL_PRODUCTS.find(p => p.id === 'p1'),
-        quantity: 2
-    },
-    {
-        product: ALL_PRODUCTS.find(p => p.id === 'f4'),
-        quantity: 1
-    }
-].filter(item => item.product) as CartItem[];
-
+import { useCart } from "@/context/CartContext";
 
 export default function CartPage() {
-    const [cartItems, setCartItems] = useState<CartItem[]>(initialCartItemsData);
-
-    const handleRemoveItem = (productId: string) => {
-        setCartItems(currentItems => currentItems.filter(item => item.product.id !== productId));
-    };
+    const { cartItems, removeFromCart, updateQuantity } = useCart();
 
     const subtotal = cartItems.reduce((acc, item) => acc + (item.product?.price || 0) * item.quantity, 0);
-    const shipping = 50;
+    const shipping = subtotal > 0 ? 50 : 0;
     const total = subtotal + shipping;
 
     return (
@@ -57,7 +32,7 @@ export default function CartPage() {
                                     <TableHeader>
                                         <TableRow>
                                             <TableHead>Product</TableHead>
-                                            <TableHead>Quantity</TableHead>
+                                            <TableHead>Quantity (kg)</TableHead>
                                             <TableHead className="text-right">Price</TableHead>
                                             <TableHead className="text-right">Total</TableHead>
                                             <TableHead></TableHead>
@@ -83,12 +58,18 @@ export default function CartPage() {
                                                     </div>
                                                 </TableCell>
                                                 <TableCell>
-                                                    <Input type="number" value={item.quantity} className="w-20" readOnly/>
+                                                    <Input 
+                                                        type="number" 
+                                                        value={item.quantity} 
+                                                        className="w-20" 
+                                                        onChange={(e) => updateQuantity(item.product.id, parseInt(e.target.value, 10))}
+                                                        min="1"
+                                                    />
                                                 </TableCell>
                                                 <TableCell className="text-right">₹{item.product.price.toFixed(0)}</TableCell>
                                                 <TableCell className="text-right">₹{(item.product.price * item.quantity).toFixed(0)}</TableCell>
                                                 <TableCell>
-                                                    <Button variant="ghost" size="icon" onClick={() => handleRemoveItem(item.product.id)}>
+                                                    <Button variant="ghost" size="icon" onClick={() => removeFromCart(item.product.id)}>
                                                         <X className="h-4 w-4" />
                                                     </Button>
                                                 </TableCell>

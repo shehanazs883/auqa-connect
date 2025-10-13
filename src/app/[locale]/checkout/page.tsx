@@ -16,14 +16,9 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { useCart } from '@/context/CartContext';
 
 const LOCAL_PINCODES = ['12345', '53001', '53003'];
-
-// In a real app, this would come from a global cart state
-const cartItems = [
-    { productId: 'p1', quantityKg: 2, price: 1200 },
-    { productId: 'f4', quantityKg: 1, price: 800 },
-];
 
 export default function CheckoutPage() {
     const [paymentMethod, setPaymentMethod] = useState('card');
@@ -35,9 +30,10 @@ export default function CheckoutPage() {
     const firestore = useFirestore();
     const { toast } = useToast();
     const router = useRouter();
+    const { cartItems, clearCart } = useCart();
 
-    const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantityKg, 0);
-    const shipping = 50;
+    const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+    const shipping = subtotal > 0 ? 50 : 0;
     const total = subtotal + shipping;
 
     useEffect(() => {
@@ -60,11 +56,20 @@ export default function CheckoutPage() {
             return;
         }
 
+        if (cartItems.length === 0) {
+            toast({
+                title: "Empty Cart",
+                description: "You cannot place an order with an empty cart.",
+                variant: "destructive",
+            });
+            return;
+        }
+
         setLoading(true);
 
         const orderData = {
             buyerId: user.uid,
-            products: cartItems.map(item => ({ productId: item.productId, quantityKg: item.quantityKg })),
+            products: cartItems.map(item => ({ productId: item.product.id, quantityKg: item.quantity })),
             totalAmount: total,
             paymentMethod: paymentMethod,
             orderDate: serverTimestamp(),
@@ -95,10 +100,9 @@ export default function CheckoutPage() {
                 title: "Order Placed Successfully!",
                 description: "We've received your order and will process it shortly.",
             });
-            // Here you would trigger an email or SMS notification in a real backend
             console.log("Simulating sending notification to user's email or phone.");
-
-            // In a real app, you would clear the cart here
+            
+            clearCart();
             router.push('/dashboard/buyer');
 
         } catch (error) {
@@ -259,6 +263,23 @@ export default function CheckoutPage() {
                             <CardTitle>Order Summary</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
+                            {cartItems.length > 0 ? (
+                                cartItems.map(item => (
+                                    <div key={item.product.id} className="flex justify-between items-center text-sm">
+                                        <div className="flex items-center gap-3">
+                                            <Image src={item.product.imageUrl} alt={item.product.name} width={40} height={40} className="rounded-md" data-ai-hint={item.product.dataAiHint} />
+                                            <div>
+                                                <p className="font-medium">{item.product.name}</p>
+                                                <p className="text-muted-foreground">Qty: {item.quantity}kg</p>
+                                            </div>
+                                        </div>
+                                        <p>₹{(item.product.price * item.quantity).toFixed(0)}</p>
+                                    </div>
+                                ))
+                            ) : (
+                                <p className="text-sm text-muted-foreground text-center">Your cart is empty.</p>
+                            )}
+                            <Separator />
                             <div className="flex justify-between">
                                 <p className="text-muted-foreground">Subtotal</p>
                                 <p>₹{subtotal.toFixed(0)}</p>
@@ -284,7 +305,7 @@ export default function CheckoutPage() {
                             </div>
                         </CardContent>
                         <CardFooter className="flex-col items-stretch space-y-4 mt-2">
-                             <Button className="w-full" size="lg" onClick={handlePlaceOrder} disabled={loading}>
+                             <Button className="w-full" size="lg" onClick={handlePlaceOrder} disabled={loading || cartItems.length === 0}>
                                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                 Place Order
                             </Button>
@@ -299,5 +320,3 @@ export default function CheckoutPage() {
         </div>
     );
 }
-
-    

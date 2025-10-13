@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -19,7 +20,9 @@ import { useLocale } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { useAuth, useUser } from '@/firebase';
-import { getAuth, signOut } from 'firebase/auth';
+import { signOut } from 'firebase/auth';
+import { useCart } from '@/context/CartContext';
+import { Badge } from '../ui/badge';
 
 
 export function Header() {
@@ -30,12 +33,11 @@ export function Header() {
   const [isPending, startTransition] = useTransition();
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
-
+  const { cartItems } = useCart();
 
   const handleLogout = async () => {
     try {
       await signOut(auth);
-      // You can redirect the user to the homepage or login page after logout
       router.push(`/${locale}`);
     } catch (error) {
       console.error('Error signing out: ', error);
@@ -50,7 +52,6 @@ export function Header() {
 
   const onSelectLocale = (nextLocale: string) => {
     startTransition(() => {
-        // This regex replaces the current locale in the path with the new one.
         const newPath = pathname.replace(new RegExp(`^/(${locale})`), `/${nextLocale}`);
         router.replace(newPath);
     });
@@ -95,7 +96,10 @@ export function Header() {
             </DropdownMenu>
 
             <Button variant="ghost" size="icon" asChild>
-                <Link href="/cart">
+                <Link href="/cart" className="relative">
+                    {cartItems.length > 0 && (
+                      <Badge variant="destructive" className="absolute -top-2 -right-2 h-5 w-5 justify-center p-0">{cartItems.length}</Badge>
+                    )}
                     <ShoppingCart className="h-5 w-5" />
                     <span className="sr-only">View Cart</span>
                 </Link>
