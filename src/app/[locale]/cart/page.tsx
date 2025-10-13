@@ -13,7 +13,7 @@ import { useCart } from "@/context/CartContext";
 export default function CartPage() {
     const { cartItems, removeFromCart, updateQuantity } = useCart();
 
-    const validCartItems = cartItems.filter(item => item.product && item.product.price);
+    const validCartItems = cartItems.filter(item => item.product && typeof item.product.price === 'number');
 
     const subtotal = validCartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
     const shipping = subtotal > 0 ? 50 : 0;
