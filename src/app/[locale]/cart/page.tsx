@@ -119,8 +119,10 @@ export default function CartPage() {
                                 </div>
                             </CardContent>
                             <CardFooter>
-                                <Button className="w-full" size="lg">
-                                    Proceed to Checkout <ArrowRight className="ml-2" />
+                                <Button className="w-full" size="lg" asChild>
+                                    <Link href="/checkout">
+                                        Proceed to Checkout <ArrowRight className="ml-2" />
+                                    </Link>
                                 </Button>
                             </CardFooter>
                         </Card>
