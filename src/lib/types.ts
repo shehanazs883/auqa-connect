@@ -11,14 +11,28 @@ export type Product = {
   };
   description: string;
   dataAiHint?: string;
+  reviews?: Review[];
 };
 
 export type UserRole = 'farmer' | 'buyer';
 
 export type Order = {
   id: string;
-  product: Pick<Product, 'name' | 'imageUrl' | 'type' | 'dataAiHint'>;
+  product: Pick<Product, 'id' |'name' | 'imageUrl' | 'type' | 'dataAiHint'>;
   date: string;
   status: 'Delivered' | 'Processing' | 'Cancelled' | 'Out for Delivery';
   total: number;
 };
+
+export type Review = {
+  id: string;
+  user: {
+    name: string;
+    avatarUrl: string;
+  };
+  rating: number;
+  title: string;
+  comment: string;
+  imageUrl?: string;
+  date: string;
+}

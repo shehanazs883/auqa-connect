@@ -22,11 +22,14 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { FeedbackDialog } from "@/components/feedback/FeedbackDialog";
+import type { Order } from "@/lib/types";
 
 export default function BuyerDashboardPage() {
   const { toast } = useToast();
 
-  const handleFeedbackClick = () => {
+  const handleFeedbackSubmit = (order: Order, feedback: any) => {
+    console.log('Feedback submitted for order:', order.id, feedback);
     toast({
       title: "Feedback Submitted!",
       description: "Thank you for your feedback.",
@@ -88,11 +91,9 @@ export default function BuyerDashboardPage() {
                   </Badge>
                 </TableCell>
                 <TableCell className="text-right">₹{order.total.toFixed(0)}</TableCell>
-                <TableCell className="text-right space-x-2">
+                <TableCell className="text-center space-x-2">
                   {order.status === "Delivered" && (
-                    <Button variant="outline" size="sm" onClick={handleFeedbackClick}>
-                      Leave Feedback
-                    </Button>
+                     <FeedbackDialog order={order} onSubmit={handleFeedbackSubmit} />
                   )}
                   {(order.status === "Processing" || order.status === "Out for Delivery") && (
                     <Button asChild variant="secondary" size="sm">
