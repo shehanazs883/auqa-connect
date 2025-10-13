@@ -58,10 +58,10 @@
       "Fish": "Fish",
       "Prawn": "Prawn",
       "Crab": "Crab",
-      "Dry Seafood": "Dry Seafood",
+      "DrySeafood": "Dry Seafood",
       "Pickle": "Pickles",
-      "Ready to Fry": "Ready to Fry",
-      "Ready to Eat": "Ready to Eat",
+      "ReadyToFry": "Ready to Fry",
+      "ReadyToEat": "Ready to Eat",
       "Other": "Other"
     }
   }
