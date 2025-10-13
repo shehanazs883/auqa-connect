@@ -1,16 +1,28 @@
+'use client';
+
 import Image from 'next/image';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { Product } from '@/lib/types';
 import { MapPin, ShoppingCart, Tag } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 interface ProductCardProps {
   product: Product;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const { toast } = useToast();
   const isAvailable = product.availability === 'In Stock';
+
+  const handleAddToCart = () => {
+    toast({
+      title: 'Added to Cart!',
+      description: `${product.name} has been added to your cart.`,
+    });
+  };
+
   return (
     <Card className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
       <CardHeader className="p-0 relative">
@@ -41,7 +53,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0">
-        <Button className="w-full" disabled={!isAvailable}>
+        <Button className="w-full" disabled={!isAvailable} onClick={handleAddToCart}>
             <ShoppingCart className="w-4 h-4 mr-2" />
             Add to Cart
         </Button>
