@@ -15,6 +15,7 @@ import {
   ListOrdered,
   Sparkles,
 } from "lucide-react";
+import { useLocale } from "next-intl";
 
 const farmerNav = [
   { href: "/dashboard/farmer", label: "Dashboard", icon: LayoutGrid },
@@ -32,13 +33,14 @@ const buyerNav = [
 export function DashboardNav() {
   const pathname = usePathname();
   const isFarmer = pathname.includes("/farmer");
+  const locale = useLocale();
 
   const navItems = isFarmer ? farmerNav : buyerNav;
 
-  const NavLink = ({ href, label, icon: Icon }: typeof navItems[0]) => (
-    <Link href={href}>
+  const NavLink = ({ href, label, icon: Icon }: (typeof navItems)[0]) => (
+    <Link href={`/${locale}${href}`}>
       <Button
-        variant={pathname === href ? "default" : "ghost"}
+        variant={pathname.endsWith(href) ? "default" : "ghost"}
         className="w-full justify-start"
       >
         <Icon className="mr-2 h-4 w-4" />

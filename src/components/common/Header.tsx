@@ -4,18 +4,41 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Logo } from './Logo';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, Fish } from 'lucide-react';
+import { Menu, Languages } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { useLocale } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import { useTransition } from 'react';
 
-const navLinks = [
-  { href: '/products', label: 'Products' },
-  { href: '/about', label: 'About Us' },
-  { href: '/contact', label: 'Contact' },
-];
 
 export function Header() {
+  const t = useTranslations('Header');
   const pathname = usePathname();
+  const locale = useLocale();
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  const navLinks = [
+    { href: '/products', label: t('products') },
+    { href: '/about', label: t('about') },
+    { href: '/contact', label: t('contact') },
+  ];
+
+  const onSelectLocale = (nextLocale: string) => {
+    startTransition(() => {
+        // This regex replaces the current locale in the path with the new one.
+        const newPath = pathname.replace(new RegExp(`^/(${locale})`), `/${nextLocale}`);
+        router.replace(newPath);
+    });
+  }
 
   const NavContent = () => (
     <>
@@ -25,7 +48,7 @@ export function Header() {
           href={link.href}
           className={cn(
             'text-sm font-medium transition-colors hover:text-primary',
-            pathname === link.href ? 'text-primary' : 'text-muted-foreground'
+            pathname.includes(link.href) ? 'text-primary' : 'text-muted-foreground'
           )}
         >
           {link.label}
@@ -41,12 +64,25 @@ export function Header() {
         <nav className="hidden md:flex items-center space-x-6 ml-6">
            <NavContent />
         </nav>
-        <div className="flex flex-1 items-center justify-end space-x-4">
+        <div className="flex flex-1 items-center justify-end space-x-2">
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon">
+                        <Languages className="h-5 w-5" />
+                        <span className="sr-only">Change language</span>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => onSelectLocale('en')}>English</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onSelectLocale('te')}>తెలుగు</DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
           <Button variant="ghost" asChild>
-            <Link href="/login">Login</Link>
+            <Link href="/login">{t('login')}</Link>
           </Button>
           <Button className="bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
-            <Link href="/register">Register</Link>
+            <Link href="/register">{t('register')}</Link>
           </Button>
 
           <Sheet>

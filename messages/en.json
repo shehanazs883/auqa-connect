@@ -1,0 +1,42 @@
+{
+  "HomePage": {
+    "heroTitle": "Fresh Catch, Direct from the Source.",
+    "heroSubtitle": "AquaConnect links seafood farmers directly with you. Experience unparalleled freshness and support local communities.",
+    "browseButton": "Browse Seafood",
+    "howItWorksTitle": "How AquaConnect Works",
+    "forFarmersTitle": "For Farmers",
+    "forFarmersDescription": "Sell your fresh catch directly to a wider market and get the price you deserve.",
+    "forBuyersTitle": "For Buyers",
+    "forBuyersDescription": "Access the freshest seafood directly from the source, with transparency and trust.",
+    "farmerStep1Title": "Register",
+    "farmerStep1Description": "Create your farmer profile in minutes.",
+    "farmerStep2Title": "List Products",
+    "farmerStep2Description": "Add your seafood with details and images.",
+    "farmerStep3Title": "Manage Orders",
+    "farmerStep3Description": "Track sales and communicate with buyers.",
+    "buyerStep1Title": "Browse",
+    "buyerStep1Description": "Explore a wide variety of fresh seafood.",
+    "buyerStep2Title": "Order Online",
+    "buyerStep2Description": "Place your order with secure payment options.",
+    "buyerStep3Title": "Get Delivery",
+    "buyerStep3Description": "Receive fresh seafood right at your doorstep.",
+    "featuredProductsTitle": "Featured Products",
+    "viewAllButton": "View All Products",
+    "ctaTitle": "Ready to Dive In?",
+    "ctaSubtitle": "Whether you're a farmer looking to expand your reach or a buyer craving the freshest seafood, AquaConnect is your port of call.",
+    "joinAsFarmerButton": "Join as a Farmer",
+    "startBuyingButton": "Start Buying"
+  },
+  "Header": {
+    "products": "Products",
+    "about": "About Us",
+    "contact": "Contact",
+    "login": "Login",
+    "register": "Register"
+  },
+  "LanguageSwitcher": {
+    "label": "Language",
+    "en": "English",
+    "te": "Telugu"
+  }
+}

@@ -31,9 +31,7 @@ export default function RootLayout({
           'bg-background'
         )}
       >
-        <Header />
-        <main className="flex-grow">{children}</main>
-        <Footer />
+        {children}
         <Toaster />
       </body>
     </html>
