@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -9,8 +10,16 @@ import Image from "next/image";
 import { ALL_PRODUCTS } from "@/lib/constants";
 import { X, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import type { Product } from "@/lib/types";
 
-const cartItems = [
+// Define a type for cart items
+type CartItem = {
+    product: Product;
+    quantity: number;
+};
+
+// Initial cart items data
+const initialCartItemsData = [
     {
         product: ALL_PRODUCTS.find(p => p.id === 'p1'),
         quantity: 2
@@ -19,9 +28,16 @@ const cartItems = [
         product: ALL_PRODUCTS.find(p => p.id === 'f4'),
         quantity: 1
     }
-].filter(item => item.product); // Filter out undefined products
+].filter(item => item.product) as CartItem[];
+
 
 export default function CartPage() {
+    const [cartItems, setCartItems] = useState<CartItem[]>(initialCartItemsData);
+
+    const handleRemoveItem = (productId: string) => {
+        setCartItems(currentItems => currentItems.filter(item => item.product.id !== productId));
+    };
+
     const subtotal = cartItems.reduce((acc, item) => acc + (item.product?.price || 0) * item.quantity, 0);
     const shipping = 50;
     const total = subtotal + shipping;
@@ -72,7 +88,7 @@ export default function CartPage() {
                                                 <TableCell className="text-right">₹{item.product.price.toFixed(0)}</TableCell>
                                                 <TableCell className="text-right">₹{(item.product.price * item.quantity).toFixed(0)}</TableCell>
                                                 <TableCell>
-                                                    <Button variant="ghost" size="icon">
+                                                    <Button variant="ghost" size="icon" onClick={() => handleRemoveItem(item.product.id)}>
                                                         <X className="h-4 w-4" />
                                                     </Button>
                                                 </TableCell>
