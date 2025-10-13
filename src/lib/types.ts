@@ -19,6 +19,6 @@ export type Order = {
   id: string;
   product: Pick<Product, 'name' | 'imageUrl' | 'type' | 'dataAiHint'>;
   date: string;
-  status: 'Delivered' | 'Processing' | 'Cancelled';
+  status: 'Delivered' | 'Processing' | 'Cancelled' | 'Out for Delivery';
   total: number;
 };

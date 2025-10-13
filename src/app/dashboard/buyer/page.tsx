@@ -20,6 +20,8 @@ import { BUYER_ORDERS } from "@/lib/constants";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
 
 export default function BuyerDashboardPage() {
   const { toast } = useToast();
@@ -48,7 +50,7 @@ export default function BuyerDashboardPage() {
               <TableHead>Date</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Total</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="text-center">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -76,17 +78,25 @@ export default function BuyerDashboardPage() {
                         ? "default"
                         : order.status === "Cancelled"
                         ? "destructive"
-                        : "secondary"
+                        : order.status === "Out for Delivery"
+                        ? "secondary"
+                        : "outline"
                     }
+                    className={cn(order.status === 'Out for Delivery' && 'bg-orange-400 text-white')}
                   >
                     {order.status}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-right">₹{order.total.toFixed(0)}</TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-right space-x-2">
                   {order.status === "Delivered" && (
                     <Button variant="outline" size="sm" onClick={handleFeedbackClick}>
                       Leave Feedback
+                    </Button>
+                  )}
+                  {(order.status === "Processing" || order.status === "Out for Delivery") && (
+                    <Button asChild variant="secondary" size="sm">
+                      <Link href={`/dashboard/buyer/track/${order.id}`}>Track</Link>
                     </Button>
                   )}
                 </TableCell>

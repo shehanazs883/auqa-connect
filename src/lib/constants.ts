@@ -324,7 +324,7 @@ export const BUYER_ORDERS: Order[] = [
         id: 'ORD-002',
         product: { name: 'King Fish (Surmai)', imageUrl: 'https://placehold.co/40x40.png', type: 'Fish', dataAiHint: 'king fish' },
         date: '2023-10-28',
-        status: 'Processing',
+        status: 'Out for Delivery',
         total: 1500,
     },
     {
@@ -333,5 +333,12 @@ export const BUYER_ORDERS: Order[] = [
         date: '2023-10-20',
         status: 'Cancelled',
         total: 600,
+    },
+     {
+        id: 'ORD-004',
+        product: { name: 'Rohu', imageUrl: 'https://placehold.co/40x40.png', type: 'Fish', dataAiHint: 'rohu fish' },
+        date: '2023-10-29',
+        status: 'Processing',
+        total: 700,
     },
 ];
