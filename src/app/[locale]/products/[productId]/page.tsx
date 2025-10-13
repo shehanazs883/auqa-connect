@@ -1,6 +1,4 @@
 
-'use client';
-
 import { ALL_PRODUCTS } from '@/lib/constants';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -10,8 +8,7 @@ import { Star, MapPin, ShoppingCart, Tag, User, MessageSquare } from 'lucide-rea
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
-import { useCart } from '@/context/CartContext';
-import { useToast } from '@/hooks/use-toast';
+import { ProductDetailClient } from './ProductDetailClient';
 
 
 function getAverageRating(reviews: any[]) {
@@ -22,8 +19,6 @@ function getAverageRating(reviews: any[]) {
 
 export default function ProductDetailPage({ params }: { params: { productId: string } }) {
   const product = ALL_PRODUCTS.find((p) => p.id === params.productId);
-  const { addToCart } = useCart();
-  const { toast } = useToast();
 
   if (!product) {
     notFound();
@@ -31,14 +26,6 @@ export default function ProductDetailPage({ params }: { params: { productId: str
   
   const averageRating = getAverageRating(product.reviews || []);
   const isAvailable = product.availability === 'In Stock';
-
-  const handleAddToCart = () => {
-    addToCart(product);
-    toast({
-        title: "Added to Cart",
-        description: `${product.name} has been added to your cart.`
-    })
-  }
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -92,15 +79,7 @@ export default function ProductDetailPage({ params }: { params: { productId: str
             </CardContent>
           </Card>
           
-          <div className="flex gap-4">
-             <Button size="lg" className="flex-1" disabled={!isAvailable} onClick={handleAddToCart}>
-                <ShoppingCart className="mr-2" />
-                Add to Cart
-            </Button>
-            <Badge className="h-auto text-base" variant={isAvailable ? 'default' : 'destructive'}>
-                {product.availability}
-            </Badge>
-          </div>
+          <ProductDetailClient product={product} />
         </div>
       </div>
       
