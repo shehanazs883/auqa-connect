@@ -8,18 +8,35 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { CreditCard, Lock, Truck } from "lucide-react";
+import { CreditCard, Lock, Truck, Loader2 } from "lucide-react";
 import Image from 'next/image';
+import { useUser, useFirestore, useAuth } from '@/firebase';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const LOCAL_PINCODES = ['12345', '53001', '53003'];
+
+// In a real app, this would come from a global cart state
+const cartItems = [
+    { productId: 'p1', quantityKg: 2, price: 1200 },
+    { productId: 'f4', quantityKg: 1, price: 800 },
+];
 
 export default function CheckoutPage() {
     const [paymentMethod, setPaymentMethod] = useState('card');
     const [pincode, setPincode] = useState('');
     const [deliveryEstimate, setDeliveryEstimate] = useState('Enter pincode for estimate');
+    const [loading, setLoading] = useState(false);
 
-    // In a real app, this would come from your cart state
-    const subtotal = 1200 + 800;
+    const { user } = useUser();
+    const firestore = useFirestore();
+    const { toast } = useToast();
+    const router = useRouter();
+
+    const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantityKg, 0);
     const shipping = 50;
     const total = subtotal + shipping;
 
@@ -32,6 +49,70 @@ export default function CheckoutPage() {
             setDeliveryEstimate('Enter pincode for estimate');
         }
     }, [pincode]);
+
+    const handlePlaceOrder = async () => {
+        if (!user) {
+            toast({
+                title: "Authentication Error",
+                description: "You must be logged in to place an order.",
+                variant: "destructive",
+            });
+            return;
+        }
+
+        setLoading(true);
+
+        const orderData = {
+            buyerId: user.uid,
+            products: cartItems.map(item => ({ productId: item.productId, quantityKg: item.quantityKg })),
+            totalAmount: total,
+            paymentMethod: paymentMethod,
+            orderDate: serverTimestamp(),
+            status: "Processing",
+            shippingAddress: {
+                // In a real app, you'd get this from the form
+                address: "123 Ocean Ave",
+                city: "Coastal City",
+                pincode: pincode,
+            }
+        };
+
+        try {
+            const ordersCollection = collection(firestore, 'orders');
+            // Not awaiting this as per project guidelines for non-blocking UI
+            addDoc(ordersCollection, orderData).catch(error => {
+                 errorEmitter.emit(
+                    'permission-error',
+                    new FirestorePermissionError({
+                        path: ordersCollection.path,
+                        operation: 'create',
+                        requestResourceData: orderData,
+                    })
+                 )
+            });
+
+            toast({
+                title: "Order Placed Successfully!",
+                description: "We've received your order and will process it shortly.",
+            });
+            // Here you would trigger an email or SMS notification in a real backend
+            console.log("Simulating sending notification to user's email or phone.");
+
+            // In a real app, you would clear the cart here
+            router.push('/dashboard/buyer');
+
+        } catch (error) {
+            console.error("Error placing order:", error);
+            toast({
+                title: "Failed to place order",
+                description: "Something went wrong. Please try again.",
+                variant: "destructive",
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
+
 
     return (
         <div className="container mx-auto px-4 py-16 md:py-24">
@@ -203,7 +284,8 @@ export default function CheckoutPage() {
                             </div>
                         </CardContent>
                         <CardFooter className="flex-col items-stretch space-y-4 mt-2">
-                            <Button className="w-full" size="lg">
+                             <Button className="w-full" size="lg" onClick={handlePlaceOrder} disabled={loading}>
+                                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                 Place Order
                             </Button>
                              <div className="flex items-center justify-center text-sm text-muted-foreground">

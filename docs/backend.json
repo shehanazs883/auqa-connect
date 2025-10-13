@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Farmer": {
@@ -106,35 +107,54 @@
           "type": "string",
           "description": "Reference to Buyer. (Relationship: Buyer 1:N Order)"
         },
-        "productId": {
-          "type": "string",
-          "description": "Reference to Product. (Relationship: Product 1:N Order)"
+        "products": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": {
+                "type": "string"
+              },
+              "quantityKg": {
+                "type": "number"
+              }
+            },
+            "required": ["productId", "quantityKg"]
+          }
         },
-        "quantityKg": {
+        "totalAmount": {
           "type": "number",
-          "description": "Quantity of the product ordered in kilograms."
+          "description": "The total cost of the order."
         },
         "orderDate": {
           "type": "string",
-          "description": "Date when the order was placed.",
+          "description": "Timestamp when the order was placed.",
           "format": "date-time"
         },
-        "deliveryDate": {
+        "status": {
           "type": "string",
-          "description": "Date when the order was delivered.",
-          "format": "date-time"
+          "description": "Current status of the order.",
+          "enum": ["Processing", "Out for Delivery", "Delivered", "Cancelled"]
         },
         "paymentMethod": {
           "type": "string",
           "description": "Payment method used for the order (e.g., Cash on delivery, UPI, card)."
+        },
+        "shippingAddress": {
+          "type": "object",
+          "properties": {
+            "address": {"type": "string"},
+            "city": {"type": "string"},
+            "pincode": {"type": "string"}
+          }
         }
       },
       "required": [
-        "id",
         "buyerId",
-        "productId",
-        "quantityKg",
+        "products",
+        "totalAmount",
         "orderDate",
+        "status",
         "paymentMethod"
       ]
     }
@@ -206,7 +226,7 @@
           "schema": {
             "$ref": "#/backend/entities/Order"
           },
-          "description": "Stores order information, linked to both buyers and products.",
+          "description": "Stores order information, linked to buyers. Contains a list of products in the order.",
           "params": [
             {
               "name": "orderId",
@@ -216,6 +236,8 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support a seafood marketplace connecting farmers and buyers. It prioritizes authorization independence, clarity, and scalability. User data (farmers and buyers) is stored in separate collections for clear segregation of roles and permissions. Products are associated with farmers using a subcollection to maintain a clear ownership structure and enable efficient queries. Orders are associated with both buyers and products, providing a direct link for order management. Denormalization is applied by including a 'farmerId' in the 'products' collection, removing the necessity to make get() requests to parent 'farmers' documents and increasing speed and security.\n\nThis structure supports the required QAPs as follows:\n\n*   **Secure List Operations:** The segregation of users into separate collections (farmers, buyers) and the path-based ownership of products (`/farmers/{farmerId}/products/{productId}`) allow for secure and efficient list operations based on user roles and ownership.\n*   **Authorization Independence:** The 'products' collection includes 'farmerId', denormalizing the association between products and farmers. This eliminates the need for `get()` calls in security rules to verify farmer ownership, ensuring authorization independence and enabling atomic operations.\n*   **Role-Based Access Control:** The structure allows for implementing role-based access control through security rules that check the user's role based on their presence in the 'farmers' or 'buyers' collections."
+    "reasoning": "The Firestore structure is designed to support a seafood marketplace connecting farmers and buyers. It prioritizes authorization independence, clarity, and scalability. User data (farmers and buyers) is stored in separate collections for clear segregation of roles and permissions. Products are associated with farmers using a subcollection to maintain a clear ownership structure and enable efficient queries. Orders are stored in a top-level collection and linked to buyers via a `buyerId`. This allows buyers to easily query their own orders without needing to know which farmer they bought from. Denormalization is applied by including a 'farmerId' in the 'products' collection, removing the necessity to make get() requests to parent 'farmers' documents and increasing speed and security.\n\nThis structure supports the required QAPs as follows:\n\n*   **Secure List Operations:** The segregation of users into separate collections (farmers, buyers) and the path-based ownership of products (`/farmers/{farmerId}/products/{productId}`) allow for secure and efficient list operations based on user roles and ownership. Orders are secured by checking if the `buyerId` in the document matches the requesting user's UID.\n*   **Authorization Independence:** The 'products' collection includes 'farmerId', denormalizing the association between products and farmers. This eliminates the need for `get()` calls in security rules to verify farmer ownership, ensuring authorization independence and enabling atomic operations.\n*   **Role-Based Access Control:** The structure allows for implementing role-based access control through security rules that check the user's role based on their presence in the 'farmers' or 'buyers' collections."
   }
 }
+
+    
