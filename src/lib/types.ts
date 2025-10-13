@@ -29,7 +29,7 @@ export type Order = {
   id: string;
   product: Pick<Product, 'id' |'name' | 'imageUrl' | 'type' | 'dataAiHint'>;
   date: string;
-  status: 'Delivered' | 'Processing' | 'Cancelled' | 'Out for Delivery';
+  status: 'Delivered' | 'Processing' | 'Cancelled' | 'Out for Delivery' | 'Shipped';
   total: number;
 };
 
@@ -44,4 +44,15 @@ export type Review = {
   comment: string;
   imageUrl?: string;
   date: string;
+}
+
+export interface UpcomingDelivery extends Order {
+  shippingAddress: {
+    firstName: string;
+    lastName: string;
+    address: string;
+    city: string;
+    pincode: string;
+    phone: string;
+  };
 }

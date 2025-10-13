@@ -2,46 +2,47 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   LayoutGrid,
-  ShoppingBag,
   PlusCircle,
-  Package,
   LogOut,
   User,
   ListOrdered,
   Sparkles,
 } from "lucide-react";
 import { useLocale } from "next-intl";
+import type { UserRole } from "@/lib/types";
 
-const farmerNav = [
-  { href: "/dashboard/farmer", label: "Dashboard", icon: LayoutGrid },
-  { href: "/dashboard/farmer/add-product", label: "Add Product", icon: PlusCircle },
-  { href: "/dashboard/farmer/orders", label: "Orders", icon: ListOrdered },
-  { href: "/dashboard/farmer/price-suggestion", label: "AI Price Tool", icon: Sparkles },
-];
+const navConfig = {
+  farmer: [
+    { href: "/dashboard/farmer", label: "Dashboard", icon: LayoutGrid },
+    { href: "/dashboard/farmer/add-product", label: "Add Product", icon: PlusCircle },
+    { href: "/dashboard/farmer/orders", label: "Orders", icon: ListOrdered },
+    { href: "/dashboard/farmer/price-suggestion", label: "AI Price Tool", icon: Sparkles },
+    { href: "/dashboard/buyer/profile", label: "Profile", icon: User },
+  ],
+  buyer: [
+    { href: "/dashboard/buyer", label: "My Orders", icon: ListOrdered },
+    { href: "/dashboard/buyer/profile", label: "Profile", icon: User },
+  ],
+};
 
-const buyerNav = [
-  { href: "/dashboard/buyer", label: "My Orders", icon: ListOrdered },
-  { href: "/dashboard/buyer/profile", label: "Profile", icon: User },
-];
 
-export function DashboardNav() {
+export function DashboardNav({ role }: { role?: UserRole }) {
   const pathname = usePathname();
-  // Remove locale from pathname
   const locale = useLocale();
   const pathWithoutLocale = pathname.replace(`/${locale}`, '');
-  const isFarmer = pathWithoutLocale.includes("/farmer");
-
-  const navItems = isFarmer ? farmerNav : buyerNav;
+  
+  // Default to buyer if role is not yet defined
+  const navItems = role ? navConfig[role] : navConfig.buyer;
+  const menuTitle = role === 'farmer' ? 'Farmer Menu' : 'Buyer Menu';
 
   const NavLink = ({ href, label, icon: Icon }: (typeof navItems)[0]) => (
     <Link href={href}>
       <Button
-        variant={pathWithoutLocale.endsWith(href) ? "default" : "ghost"}
+        variant={pathWithoutLocale.startsWith(href) && (href !== '/dashboard/buyer/profile' || pathWithoutLocale === href) ? "default" : "ghost"}
         className="w-full justify-start"
       >
         <Icon className="mr-2 h-4 w-4" />
@@ -54,7 +55,7 @@ export function DashboardNav() {
     <Card className="sticky top-20">
       <CardContent className="p-4">
         <div className="flex flex-col space-y-2">
-            <p className="px-4 py-2 text-sm font-semibold text-muted-foreground">{isFarmer ? 'Farmer Menu' : 'Buyer Menu'}</p>
+            <p className="px-4 py-2 text-sm font-semibold text-muted-foreground">{menuTitle}</p>
             {navItems.map((item) => (
                 <NavLink key={item.href} {...item} />
             ))}

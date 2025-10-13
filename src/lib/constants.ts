@@ -1,5 +1,5 @@
 
-import type { Product, Order, Review, Farmer } from './types';
+import type { Product, Order, Review, Farmer, UpcomingDelivery } from './types';
 import productsData from './data/products.json';
 import reviewsData from './data/reviews.json';
 import ordersData from './data/orders.json';
@@ -20,7 +20,7 @@ export const ALL_PRODUCTS: Product[] = productsData.map(p => {
     } as Product;
 });
 
-export const BUYER_ORDERS: Order[] = ordersData.map(o => {
+export const BUYER_ORDERS: (Order & Partial<UpcomingDelivery>)[] = ordersData.map(o => {
     const product = ALL_PRODUCTS.find(p => p.id === o.productId);
      if (!product) {
         throw new Error(`Product with id ${o.productId} not found for order ${o.id}`);
@@ -37,13 +37,14 @@ export const BUYER_ORDERS: Order[] = ordersData.map(o => {
         date: o.date,
         status: o.status as Order['status'],
         total: o.total,
+        shippingAddress: (o as any).shippingAddress
     };
 });
 
 
 export const FEATURED_PRODUCTS: Product[] = ALL_PRODUCTS.filter(p => ['p1', 'f4', 'c1', 's1'].includes(p.id));
 
-export const FARMER_PRODUCTS: Product[] = ALL_PRODUCTS.filter(p => ['p1', 'f6'].includes(p.id));
+export const FARMER_PRODUCTS: Product[] = ALL_PRODUCTS.filter(p => ['p1', 'p2', 'f5', 'f6', 's1'].includes(p.id));
 
 export const USERS = [
     {

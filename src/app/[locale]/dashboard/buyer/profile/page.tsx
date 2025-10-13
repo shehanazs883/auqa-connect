@@ -21,11 +21,13 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 const profileSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
   phone: z.string().optional(),
+  role: z.enum(['farmer', 'buyer']),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -51,6 +53,7 @@ export default function BuyerProfilePage() {
       firstName: '',
       lastName: '',
       phone: '',
+      role: 'buyer',
     },
   });
 
@@ -60,6 +63,7 @@ export default function BuyerProfilePage() {
         firstName: userProfile.firstName || '',
         lastName: userProfile.lastName || '',
         phone: userProfile.phone || '',
+        role: userProfile.role || 'buyer',
       });
     }
   }, [userProfile, reset]);
@@ -73,7 +77,6 @@ export default function BuyerProfilePage() {
         ...data,
     }
 
-    // Non-blocking write
     setDoc(userDocRef, updatedData, { merge: true }).catch(error => {
         errorEmitter.emit(
             'permission-error',
@@ -85,7 +88,6 @@ export default function BuyerProfilePage() {
          )
     });
 
-    // Simulate a delay for optimistic UI
     await new Promise(resolve => setTimeout(resolve, 500));
 
     toast({
@@ -111,11 +113,34 @@ export default function BuyerProfilePage() {
         <CardHeader>
           <CardTitle>Your Profile</CardTitle>
           <CardDescription>
-            Update your personal information here.
+            Update your personal information and role here.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="grid gap-6">
+            <Controller
+                name="role"
+                control={control}
+                render={({ field }) => (
+                    <FormItem>
+                        <Label className="mb-2 block">Your Role</Label>
+                        <RadioGroup 
+                            onValueChange={field.onChange} 
+                            value={field.value} 
+                            className="flex space-x-4"
+                        >
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="buyer" id="buyer" />
+                                <Label htmlFor="buyer">Buyer</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="farmer" id="farmer" />
+                                <Label htmlFor="farmer">Farmer</Label>
+                            </div>
+                        </RadioGroup>
+                    </FormItem>
+                )}
+            />
             <div className="grid md:grid-cols-2 gap-4">
               <Controller
                 name="firstName"

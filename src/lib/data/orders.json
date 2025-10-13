@@ -27,5 +27,35 @@
         "date": "2023-10-29",
         "status": "Processing",
         "total": 700
+    },
+    {
+        "id": "ORD-005",
+        "productId": "p2",
+        "date": "2023-11-01",
+        "status": "Shipped",
+        "total": 1600,
+        "shippingAddress": {
+            "firstName": "Suresh",
+            "lastName": "Kumar",
+            "address": "456 Lake View Rd",
+            "city": "Hyderabad",
+            "pincode": "500001",
+            "phone": "9876543211"
+        }
+    },
+    {
+        "id": "ORD-006",
+        "productId": "s1",
+        "date": "2023-11-02",
+        "status": "Shipped",
+        "total": 900,
+        "shippingAddress": {
+            "firstName": "Lalitha",
+            "lastName": "Priya",
+            "address": "789 Hilltop Colony",
+            "city": "Tirupati",
+            "pincode": "517501",
+            "phone": "9876543212"
+        }
     }
 ]

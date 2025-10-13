@@ -1,3 +1,5 @@
+'use client';
+import { useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,12 +16,106 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { FARMER_PRODUCTS } from "@/lib/constants";
-import { IndianRupee, Package, Users } from "lucide-react";
+import { ALL_PRODUCTS, FARMER_PRODUCTS } from "@/lib/constants";
+import { IndianRupee, Package, Users, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from 'next/link';
+import { useCollection, useUser, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where, orderBy, limit } from 'firebase/firestore';
+import { Loader2 } from 'lucide-react';
+import type { UpcomingDelivery, Order } from '@/lib/types';
+
+interface FirestoreOrder {
+  id: string;
+  buyerId: string;
+  products: { productId: string; quantityKg: number }[];
+  totalAmount: number;
+  orderDate: { seconds: number; nanoseconds: number; };
+  status: 'Delivered' | 'Processing' | 'Cancelled' | 'Out for Delivery' | 'Shipped';
+  shippingAddress: {
+    firstName: string;
+    lastName: string;
+    address: string;
+    city: string;
+    pincode: string;
+    phone: string;
+  };
+}
+
+function mapFirestoreOrderToUpcomingDelivery(order: FirestoreOrder): UpcomingDelivery | null {
+  const mainProductInfo = order.products[0];
+  if (!mainProductInfo) return null;
+
+  const product = ALL_PRODUCTS.find(p => p.id === mainProductInfo.productId);
+  if (!product) return null;
+
+  return {
+    id: order.id,
+    product: {
+      id: product.id,
+      name: product.name,
+      imageUrl: product.imageUrl,
+      type: product.type,
+      dataAiHint: product.dataAiHint,
+    },
+    date: new Date(order.orderDate.seconds * 1000).toLocaleDateString(),
+    status: order.status,
+    total: order.totalAmount,
+    shippingAddress: order.shippingAddress,
+  };
+}
+
 
 export default function FarmerDashboardPage() {
+  const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+
+  // This should eventually query products owned by the farmer
+  const farmerProducts = FARMER_PRODUCTS;
+
+  const ordersQuery = useMemoFirebase(() => {
+    if (!firestore || !user?.uid) return null;
+    // In a real app, this query would be more complex, probably checking
+    // if any product in the order belongs to the current farmer.
+    // For this demo, we'll fetch all orders and filter client-side.
+    return query(collection(firestore, 'orders'));
+  }, [firestore, user?.uid]);
+
+  const { data: allOrders, isLoading: areOrdersLoading } = useCollection<FirestoreOrder>(ordersQuery);
+
+  const farmerOrders = useMemo(() => {
+    if (!allOrders || !user) return [];
+    const farmerProductIds = new Set(farmerProducts.map(p => p.id));
+    return allOrders.filter(order =>
+      order.products.some(p => farmerProductIds.has(p.productId))
+    );
+  }, [allOrders, user, farmerProducts]);
+
+  const upcomingDeliveries = useMemo(() => {
+    return farmerOrders
+      .filter(o => o.status === 'Shipped' || o.status === 'Out for Delivery')
+      .map(mapFirestoreOrderToUpcomingDelivery)
+      .filter((o): o is UpcomingDelivery => o !== null);
+  }, [farmerOrders]);
+
+  const totalRevenue = useMemo(() => {
+    return farmerOrders
+        .filter(o => o.status === 'Delivered')
+        .reduce((sum, order) => sum + order.totalAmount, 0);
+  }, [farmerOrders]);
+  
+  const totalOrders = farmerOrders.length;
+  const isLoading = isUserLoading || areOrdersLoading;
+
+  if (isLoading) {
+    return (
+        <div className="flex items-center justify-center h-64">
+            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+    );
+  }
+
+
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -29,9 +125,9 @@ export default function FarmerDashboardPage() {
             <IndianRupee className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹3,54,231</div>
+            <div className="text-2xl font-bold">₹{totalRevenue.toLocaleString('en-IN')}</div>
             <p className="text-xs text-muted-foreground">
-              +20.1% from last month
+              Based on completed orders
             </p>
           </CardContent>
         </Card>
@@ -41,7 +137,7 @@ export default function FarmerDashboardPage() {
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{FARMER_PRODUCTS.length}</div>
+            <div className="text-2xl font-bold">{farmerProducts.length}</div>
             <p className="text-xs text-muted-foreground">
               Your seafood products currently for sale
             </p>
@@ -53,13 +149,44 @@ export default function FarmerDashboardPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+235</div>
+            <div className="text-2xl font-bold">+{totalOrders}</div>
             <p className="text-xs text-muted-foreground">
-              +10 since last week
+              Across all your products
             </p>
           </CardContent>
         </Card>
       </div>
+
+       <Card>
+        <CardHeader>
+          <CardTitle>Upcoming Deliveries</CardTitle>
+          <CardDescription>
+            Orders that are currently being shipped to customers.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+            {upcomingDeliveries.length > 0 ? (
+                <div className="space-y-4">
+                {upcomingDeliveries.map(delivery => (
+                    <div key={delivery.id} className="p-4 border rounded-lg flex items-start gap-4">
+                        <div className="bg-primary/10 p-3 rounded-full">
+                           <Truck className="h-6 w-6 text-primary" />
+                        </div>
+                        <div className="flex-grow">
+                            <p className="font-semibold">{delivery.product.name} to {delivery.shippingAddress.firstName}, {delivery.shippingAddress.city}</p>
+                            <p className="text-sm text-muted-foreground">Order ID: {delivery.id.substring(0,7)}... | Total: ₹{delivery.total.toFixed(0)}</p>
+                        </div>
+                        <Button variant="outline" size="sm">Track</Button>
+                    </div>
+                ))}
+                </div>
+            ) : (
+                <p className="text-sm text-muted-foreground text-center py-8">No upcoming deliveries.</p>
+            )}
+        </CardContent>
+      </Card>
+
+
       <Card>
         <CardHeader>
           <CardTitle>Your Products</CardTitle>
@@ -83,7 +210,7 @@ export default function FarmerDashboardPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {FARMER_PRODUCTS.map((product) => (
+              {farmerProducts.map((product) => (
                 <TableRow key={product.id}>
                   <TableCell className="hidden sm:table-cell">
                     <Image
