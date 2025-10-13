@@ -10,8 +10,9 @@ import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { CreditCard, Lock, Truck, Loader2 } from "lucide-react";
 import Image from 'next/image';
-import { useUser, useFirestore, useAuth } from '@/firebase';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
+import { addDoc, collection, serverTimestamp, doc } from 'firebase/firestore';
+import { useDoc } from '@/firebase/firestore/use-doc';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -39,10 +40,27 @@ export default function CheckoutPage() {
     const { toast } = useToast();
     const router = useRouter();
     const { cartItems, clearCart } = useCart();
+    
+    const userDocRef = useMemoFirebase(() => {
+        if (firestore && user?.uid) {
+            return doc(firestore, 'users', user.uid);
+        }
+        return null;
+    }, [firestore, user?.uid]);
+    
+    const { data: userProfile } = useDoc(userDocRef);
 
     const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
     const shipping = subtotal > 0 ? 50 : 0;
     const total = subtotal + shipping;
+
+    useEffect(() => {
+        if (userProfile) {
+            setFirstName(userProfile.firstName || '');
+            setLastName(userProfile.lastName || '');
+            setPhone(userProfile.phone || '');
+        }
+    }, [userProfile]);
 
     useEffect(() => {
         if (LOCAL_PINCODES.includes(pincode)) {
