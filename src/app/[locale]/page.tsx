@@ -1,6 +1,8 @@
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { ProductCard } from '@/components/products/ProductCard';
-import { USERS, HOW_IT_WORKS, FEATURED_PRODUCTS } from '@/lib/constants';
+import { FEATURED_PRODUCTS } from '@/lib/constants';
 import { CheckCircle, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -8,8 +10,6 @@ import {useTranslations} from 'next-intl';
 
 export default function Home() {
   const t = useTranslations('HomePage');
-  const farmerSteps = HOW_IT_WORKS.farmers;
-  const buyerSteps = HOW_IT_WORKS.buyers;
 
   return (
     <div className="flex flex-col">
@@ -45,8 +45,8 @@ export default function Home() {
       <section className="py-16 md:py-24 bg-card">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center mb-12 font-headline">{t('howItWorksTitle')}</h2>
-          <div className="grid md:grid-cols-2 gap-10 items-center">
-              <div className="p-8 rounded-lg border shadow-sm">
+          <div className="grid md:grid-cols-2 gap-10 items-start">
+              <div className="p-8 rounded-lg border shadow-sm h-full">
                 <h3 className="text-2xl font-semibold mb-4 text-primary font-headline">{t('forFarmersTitle')}</h3>
                 <p className="text-muted-foreground mb-6">{t('forFarmersDescription')}</p>
                 <ul className="space-y-3">
@@ -64,7 +64,7 @@ export default function Home() {
                     </li>
                 </ul>
               </div>
-              <div className="p-8 rounded-lg border shadow-sm">
+              <div className="p-8 rounded-lg border shadow-sm h-full">
                 <h3 className="text-2xl font-semibold mb-4 text-primary font-headline">{t('forBuyersTitle')}</h3>
                 <p className="text-muted-foreground mb-6">{t('forBuyersDescription')}</p>
                 <ul className="space-y-3">
