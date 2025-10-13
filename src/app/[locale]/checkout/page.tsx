@@ -15,7 +15,7 @@ const LOCAL_PINCODES = ['12345', '53001', '53003'];
 export default function CheckoutPage() {
     const [paymentMethod, setPaymentMethod] = useState('card');
     const [pincode, setPincode] = useState('');
-    const [deliveryEstimate, setDeliveryEstimate] = useState('Within 24-48 hours');
+    const [deliveryEstimate, setDeliveryEstimate] = useState('Enter pincode for estimate');
 
     // In a real app, this would come from your cart state
     const subtotal = 1200 + 800;
@@ -60,8 +60,8 @@ export default function CheckoutPage() {
                                     <Label htmlFor="address">Address</Label>
                                     <Input id="address" placeholder="123 Ocean Ave" />
                                 </div>
-                                <div className="grid md:grid-cols-3 gap-4">
-                                    <div className="grid gap-2 md:col-span-2">
+                                <div className="grid md:grid-cols-2 gap-4">
+                                    <div className="grid gap-2">
                                         <Label htmlFor="city">City</Label>
                                         <Input id="city" placeholder="Coastal City" />
                                     </div>
