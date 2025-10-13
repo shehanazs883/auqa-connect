@@ -112,38 +112,36 @@ export default function CheckoutPage() {
         };
 
         try {
+            if (!firestore) throw new Error("Firestore is not initialized");
             const ordersCollection = collection(firestore, 'orders');
-            // Not awaiting this as per project guidelines for non-blocking UI
-            const docRef = await addDoc(ordersCollection, orderData).catch(error => {
-                 errorEmitter.emit(
-                    'permission-error',
-                    new FirestorePermissionError({
-                        path: ordersCollection.path,
-                        operation: 'create',
-                        requestResourceData: orderData,
-                    })
-                 );
-                 // Return a value to indicate failure to the next .then()
-                 return Promise.reject(error);
-            });
+            const docRef = await addDoc(ordersCollection, orderData);
 
-            // This block will run only if addDoc succeeds
             sendOrderConfirmationSms(phone, docRef.id, total);
 
             toast({
                 title: "Order Placed Successfully!",
-                description: `A confirmation has been sent to ${user.email} and ${phone}.`,
+                description: `Your order #${docRef.id.substring(0,7)} has been placed.`,
             });
             
             clearCart();
             router.push('/dashboard/buyer');
 
         } catch (error) {
-            // This will catch errors from addDoc and any subsequent logic
             console.error("Error placing order:", error);
+            
+            const collectionsPath = firestore ? collection(firestore, 'orders').path : 'orders';
+            errorEmitter.emit(
+                'permission-error',
+                new FirestorePermissionError({
+                    path: collectionsPath,
+                    operation: 'create',
+                    requestResourceData: orderData,
+                })
+            );
+            
             toast({
                 title: "Failed to place order",
-                description: "Something went wrong. Please try again.",
+                description: "There was an issue submitting your order. Please check your permissions and try again.",
                 variant: "destructive",
             });
         } finally {
@@ -356,4 +354,5 @@ export default function CheckoutPage() {
     );
 }
 
+    
     
