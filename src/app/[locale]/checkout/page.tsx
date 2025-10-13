@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,15 +10,15 @@ import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { CreditCard, Lock, Truck, Loader2 } from "lucide-react";
 import Image from 'next/image';
-import { useUser, useFirestore } from '@/firebase';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
+import { addDoc, collection, serverTimestamp, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { useCart } from '@/context/CartContext';
-
-const LOCAL_PINCODES = ['12345', '53001', '53003'];
+import { useDoc } from '@/firebase/firestore/use-doc';
+import { sendOrderConfirmationSms } from '@/lib/notifications';
 
 export default function CheckoutPage() {
     const [paymentMethod, setPaymentMethod] = useState('card');
@@ -39,13 +39,31 @@ export default function CheckoutPage() {
     const { toast } = useToast();
     const router = useRouter();
     const { cartItems, clearCart } = useCart();
+    
+    const userDocRef = useMemoFirebase(() => {
+        if (firestore && user?.uid) {
+            return doc(firestore, 'users', user.uid);
+        }
+        return null;
+    }, [firestore, user?.uid]);
+    
+    const { data: userProfile } = useDoc(userDocRef);
+
+    useEffect(() => {
+        if (userProfile) {
+            setFirstName(userProfile.firstName || '');
+            setLastName(userProfile.lastName || '');
+            setPhone(userProfile.phone || '');
+        }
+    }, [userProfile]);
+
 
     const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
     const shipping = subtotal > 0 ? 50 : 0;
     const total = subtotal + shipping;
 
     const handlePlaceOrder = async () => {
-        if (!user) {
+        if (!user || !firestore) {
             toast({
                 title: "Authentication Error",
                 description: "You must be logged in to place an order.",
@@ -82,40 +100,41 @@ export default function CheckoutPage() {
             }
         };
 
-        try {
-            if (!firestore) throw new Error("Firestore is not initialized");
-            const ordersCollection = collection(firestore, 'orders');
-            const docRef = await addDoc(ordersCollection, orderData);
+        const ordersCollection = collection(firestore, 'orders');
 
-            toast({
-                title: "Order Placed Successfully!",
-                description: `Your order #${docRef.id.substring(0,7)} has been placed.`,
+        addDoc(ordersCollection, orderData)
+            .then((docRef) => {
+                toast({
+                    title: "Order Placed Successfully!",
+                    description: `Your order #${docRef.id.substring(0,7)} has been placed.`,
+                });
+                if(phone){
+                    sendOrderConfirmationSms(phone, docRef.id, total);
+                }
+                clearCart();
+                router.push('/dashboard/buyer');
+            })
+            .catch(error => {
+                console.error("Error placing order:", error);
+                
+                errorEmitter.emit(
+                    'permission-error',
+                    new FirestorePermissionError({
+                        path: ordersCollection.path,
+                        operation: 'create',
+                        requestResourceData: orderData,
+                    })
+                );
+                
+                toast({
+                    title: "Failed to place order",
+                    description: "There was an issue submitting your order. Please check your permissions and try again.",
+                    variant: "destructive",
+                });
+            })
+            .finally(() => {
+                setLoading(false);
             });
-            
-            clearCart();
-            router.push('/dashboard/buyer');
-
-        } catch (error) {
-            console.error("Error placing order:", error);
-            
-            const collectionsPath = firestore ? collection(firestore, 'orders').path : 'orders';
-            errorEmitter.emit(
-                'permission-error',
-                new FirestorePermissionError({
-                    path: collectionsPath,
-                    operation: 'create',
-                    requestResourceData: orderData,
-                })
-            );
-            
-            toast({
-                title: "Failed to place order",
-                description: "There was an issue submitting your order. Please check your permissions and try again.",
-                variant: "destructive",
-            });
-        } finally {
-            setLoading(false);
-        }
     };
 
 
