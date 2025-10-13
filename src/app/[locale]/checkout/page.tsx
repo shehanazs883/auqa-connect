@@ -18,6 +18,7 @@ import { useRouter } from 'next/navigation';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { useCart } from '@/context/CartContext';
+import { sendOrderConfirmationSms } from '@/lib/notifications';
 
 const LOCAL_PINCODES = ['12345', '53001', '53003'];
 
@@ -113,7 +114,7 @@ export default function CheckoutPage() {
         try {
             const ordersCollection = collection(firestore, 'orders');
             // Not awaiting this as per project guidelines for non-blocking UI
-            addDoc(ordersCollection, orderData).catch(error => {
+            const docRef = await addDoc(ordersCollection, orderData).catch(error => {
                  errorEmitter.emit(
                     'permission-error',
                     new FirestorePermissionError({
@@ -121,8 +122,13 @@ export default function CheckoutPage() {
                         operation: 'create',
                         requestResourceData: orderData,
                     })
-                 )
+                 );
+                 // Return a value to indicate failure to the next .then()
+                 return Promise.reject(error);
             });
+
+            // This block will run only if addDoc succeeds
+            sendOrderConfirmationSms(phone, docRef.id, total);
 
             toast({
                 title: "Order Placed Successfully!",
@@ -133,6 +139,7 @@ export default function CheckoutPage() {
             router.push('/dashboard/buyer');
 
         } catch (error) {
+            // This will catch errors from addDoc and any subsequent logic
             console.error("Error placing order:", error);
             toast({
                 title: "Failed to place order",
