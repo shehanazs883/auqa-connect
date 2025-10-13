@@ -1,21 +1,36 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { CreditCard, Lock, Milestone, Truck } from "lucide-react"; // Using Milestone for UPI
+import { CreditCard, Lock, Milestone, Truck } from "lucide-react";
+
+const LOCAL_PINCODES = ['12345', '53001', '53003'];
 
 export default function CheckoutPage() {
     const [paymentMethod, setPaymentMethod] = useState('card');
+    const [pincode, setPincode] = useState('');
+    const [deliveryEstimate, setDeliveryEstimate] = useState('Within 24-48 hours');
 
     // In a real app, this would come from your cart state
     const subtotal = 1200 + 800;
     const shipping = 50;
     const total = subtotal + shipping;
+
+    useEffect(() => {
+        if (LOCAL_PINCODES.includes(pincode)) {
+            setDeliveryEstimate('Today, within 4 hours');
+        } else if (pincode.length >= 5) {
+            setDeliveryEstimate('Within 24-48 hours');
+        } else {
+            setDeliveryEstimate('Enter pincode for estimate');
+        }
+    }, [pincode]);
 
     return (
         <div className="container mx-auto px-4 py-16 md:py-24">
@@ -52,7 +67,12 @@ export default function CheckoutPage() {
                                     </div>
                                     <div className="grid gap-2">
                                         <Label htmlFor="pincode">Pincode</Label>
-                                        <Input id="pincode" placeholder="12345" />
+                                        <Input 
+                                            id="pincode" 
+                                            placeholder="12345" 
+                                            value={pincode}
+                                            onChange={(e) => setPincode(e.target.value)}
+                                        />
                                     </div>
                                 </div>
                                  <div className="grid gap-2">
@@ -144,7 +164,7 @@ export default function CheckoutPage() {
                                 <Truck className="h-5 w-5 mr-3 text-primary" />
                                 <div>
                                     <p className="font-semibold text-foreground">Estimated Delivery</p>
-                                    <p>Within 24-48 hours</p>
+                                    <p>{deliveryEstimate}</p>
                                 </div>
                             </div>
                         </CardContent>
