@@ -78,7 +78,7 @@ export default function TrackOrderPage({ params }: { params: { orderId: string }
                     <h3 className="font-semibold mb-4">Live Location</h3>
                     <div className="relative h-80 w-full bg-muted rounded-lg overflow-hidden">
                         <Image
-                            src="https://placehold.co/800x400.png"
+                            src="https://picsum.photos/seed/deliverymap/800/400"
                             alt="Map showing delivery location"
                             layout="fill"
                             objectFit="cover"
