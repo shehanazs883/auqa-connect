@@ -1,14 +1,16 @@
-
 'use client';
 
+import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { CreditCard, Lock } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { CreditCard, Lock, Milestone } from "lucide-react"; // Using Milestone for UPI
 
 export default function CheckoutPage() {
+    const [paymentMethod, setPaymentMethod] = useState('card');
 
     // In a real app, this would come from your cart state
     const subtotal = 1200 + 800;
@@ -22,7 +24,7 @@ export default function CheckoutPage() {
             </div>
 
             <div className="grid md:grid-cols-3 gap-12">
-                <div className="md:col-span-2">
+                <div className="md:col-span-2 space-y-8">
                     <Card>
                         <CardHeader>
                             <CardTitle>Shipping Information</CardTitle>
@@ -60,9 +62,64 @@ export default function CheckoutPage() {
                             </form>
                         </CardContent>
                     </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Payment Method</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod} className="grid gap-4">
+                                <Label className="flex items-center gap-4 border rounded-md p-4 cursor-pointer hover:bg-accent/50 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5">
+                                     <RadioGroupItem value="card" id="card" />
+                                     <CreditCard className="h-6 w-6" />
+                                     <div className="grid gap-1.5">
+                                        <span className="font-medium">Credit/Debit Card</span>
+                                        <span className="text-sm text-muted-foreground">Pay with your Visa, Mastercard, or RuPay card.</span>
+                                     </div>
+                                </Label>
+                                <Label className="flex items-center gap-4 border rounded-md p-4 cursor-pointer hover:bg-accent/50 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5">
+                                     <RadioGroupItem value="upi" id="upi" />
+                                     <Milestone className="h-6 w-6" />
+                                     <div className="grid gap-1.5">
+                                        <span className="font-medium">UPI</span>
+                                        <span className="text-sm text-muted-foreground">Pay with any UPI app like Google Pay, PhonePe.</span>
+                                     </div>
+                                </Label>
+                                <Label className="flex items-center gap-4 border rounded-md p-4 cursor-pointer hover:bg-accent/50 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5">
+                                     <RadioGroupItem value="cod" id="cod" />
+                                     <div className="h-6 w-6 font-bold text-lg flex items-center justify-center">₹</div>
+                                     <div className="grid gap-1.5">
+                                        <span className="font-medium">Cash on Delivery</span>
+                                        <span className="text-sm text-muted-foreground">Pay in cash when your order is delivered.</span>
+                                     </div>
+                                </Label>
+                            </RadioGroup>
+
+                             {paymentMethod === 'card' && (
+                                <div className="mt-6 grid gap-4 animate-in fade-in-20">
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="card-number">Card Number</Label>
+                                        <Input id="card-number" placeholder="XXXX XXXX XXXX XXXX" />
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="expiry-date">Expiry Date</Label>
+                                            <Input id="expiry-date" placeholder="MM/YY" />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="cvc">CVC</Label>
+                                            <Input id="cvc" placeholder="123" />
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                        </CardContent>
+                    </Card>
+
                 </div>
                 <div className="md:col-span-1">
-                    <Card>
+                    <Card className="sticky top-24">
                         <CardHeader>
                             <CardTitle>Order Summary</CardTitle>
                         </CardHeader>
