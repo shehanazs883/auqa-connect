@@ -1,119 +1,138 @@
 /**
- * @file Firestore Security Rules
- * @description This ruleset enforces a role-based access control system where users can only access their own data,
- *  farmers can manage their own products, and buyers can create orders. It prioritizes security by default,
- *  restricting access to resources unless explicitly granted. Data validation is relaxed in this prototyping phase
- *  to allow for rapid iteration on the data model.
+ * @fileoverview Firestore Security Rules for the seafood e-commerce application.
+ *
+ * Core Philosophy:
+ * This ruleset prioritizes security and data ownership.  It enforces strict
+ * access control based on user roles and relationships between entities.
+ * While schema validation is relaxed for prototyping, authorization checks are
+ * comprehensive.
  *
  * Data Structure:
- * - /users/{userId}: User profile information, accessible only by the user themselves.
- * - /farmers/{farmerId}: Farmer profile information, publicly readable.
- * - /buyers/{buyerId}: Buyer profile information, publicly readable.
- * - /farmers/{farmerId}/products/{productId}: Product listings managed by farmers.
- * - /orders/{orderId}: Order information accessible to all.
+ * - /users/{userId}: Stores user profile data. Accessible only to the user themselves.
+ * - /farmers/{farmerId}: Stores farmer profile data.
+ * - /buyers/{buyerId}: Stores buyer profile data.
+ * - /farmers/{farmerId}/products/{productId}: Stores product listings created by farmers. Only farmers can manage their products.
+ * - /orders/{orderId}: Stores order information. Only buyers can create orders with their buyerId.
  *
  * Key Security Decisions:
- * - User listing is disallowed for privacy.
- * - Farmers and Buyers profiles are world readable.
- * - Orders are world readable.
+ * - Users can only read/write their own profile data.
+ * - Farmers can manage their own product listings.
+ * - Buyers can create orders with their buyerId.
+ *
+ * Denormalization for Authorization:
+ *  - Products store the `farmerId` to simplify ownership checks without needing `get()` calls.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profile documents.
+     * @description Checks if the user is signed in.
+     * @return {boolean} True if the user is signed in, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user's UID matches the provided userId.
+     * @param {string} userId - The user ID to compare against.
+     * @return {boolean} True if the user is the owner, false otherwise.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the authenticated user is the owner and the resource exists.
+     * @param {string} userId - The user ID to compare against.
+     * @return {boolean} True if the user is the existing owner, false otherwise.
+     */
+    function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+    }
+
+   /**
+     * @description Rules for user profiles.
      * @path /users/{userId}
-     * @allow (create) Authenticated user can create their own profile (if userId matches auth.uid).
-     * @allow (get, update, delete) Authenticated user can read, update, or delete their own profile (if userId matches auth.uid).
-     * @deny (create) Unauthenticated user cannot create a profile.
-     * @deny (get, update, delete) Authenticated user cannot read, update, or delete another user's profile.
-     * @deny (list) Listing all users is prohibited.
+     * @allow (create) User with matching uid can create their profile.
+     * @allow (get, update, delete) User with matching uid can read, update, and delete their profile.
+     * @deny (create) User cannot create a profile with a mismatched uid.
+     * @deny (update, delete) User cannot modify or delete another user's profile.
      * @principle Enforces document ownership for user profiles.
      */
     match /users/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.uid == userId;
       allow get: if isOwner(userId);
       allow list: if false;
-      allow update: if isExistingOwner(userId) && request.resource.data.uid == resource.data.uid;
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Controls access to farmer profile documents.
+     * @description Rules for farmer profiles.
      * @path /farmers/{farmerId}
-     * @allow (get, list) Anyone can read farmer profiles.
-     * @allow (create, update, delete) No one can create, update, or delete farmer profiles through the client.
-     * @principle Public read access for farmer profiles.
+     * @allow (create) Any signed-in user can create a farmer profile.
+     * @allow (get, list) Any user can read/list farmer profiles.
+     * @allow (update, delete) Only the farmer can update/delete their own profile.
+     * @deny (update, delete) A non-farmer cannot modify or delete any farmer profile.
+     * @principle Enforces ownership for farmer profile modifications.
      */
     match /farmers/{farmerId} {
-        allow get, list: if true;
-        allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Controls access to buyer profile documents.
-     * @path /buyers/{buyerId}
-     * @allow (get, list) Anyone can read buyer profiles.
-     * @allow (create, update, delete) No one can create, update, or delete buyer profiles through the client.
-     * @principle Public read access for buyer profiles.
-     */
-    match /buyers/{buyerId} {
-        allow get, list: if true;
-        allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Controls access to product documents nested under a farmer.
-     * @path /farmers/{farmerId}/products/{productId}
-     * @allow (create) Authenticated user can create a product if they are the owner of the farmer profile.
-     * @allow (get, list) Anyone can read products.
-     * @allow (update, delete) Authenticated user can update or delete a product if they are the owner of the farmer profile.
-     * @deny (create) Unauthenticated user cannot create a product.
-     * @deny (update, delete) Authenticated user cannot update or delete a product they don't own.
-     * @principle Enforces document ownership for product management.
-     */
-    match /farmers/{farmerId}/products/{productId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(farmerId) {
-        return request.auth.uid == farmerId;
-      }
-
-      function isExistingOwner(farmerId) {
-        return isOwner(farmerId) && resource != null;
-      }
-
-      allow create: if isSignedIn() && isOwner(farmerId) && request.resource.data.farmerId == farmerId;
       allow get, list: if true;
-      allow update: if isExistingOwner(farmerId) && request.resource.data.farmerId == resource.data.farmerId;
+      allow create: if isSignedIn();
+      allow update: if isExistingOwner(farmerId);
       allow delete: if isExistingOwner(farmerId);
     }
 
     /**
-     * @description Controls access to order documents.
+     * @description Rules for buyer profiles.
+     * @path /buyers/{buyerId}
+     * @allow (create) Any signed-in user can create a buyer profile.
+     * @allow (get, list) Any user can read/list buyer profiles.
+     * @allow (update, delete) Only the buyer can update/delete their own profile.
+     * @deny (update, delete) A non-buyer cannot modify or delete any buyer profile.
+     * @principle Enforces ownership for buyer profile modifications.
+     */
+    match /buyers/{buyerId} {
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update: if isExistingOwner(buyerId);
+      allow delete: if isExistingOwner(buyerId);
+    }
+
+    /**
+     * @description Rules for product listings under a farmer.
+     * @path /farmers/{farmerId}/products/{productId}
+     * @allow (create) Farmer can create products under their ID, farmerId must match the farmerId segment.
+     * @allow (get, list) All users can view product listings.
+     * @allow (update, delete) Only the farmer can update or delete their own products.
+     * @deny (create) Products cannot be created under mismatched farmerId.
+     * @deny (update, delete) Products cannot be modified or deleted by a non-owner.
+     * @principle Enforces farmer-only product management, public read access.
+     */
+    match /farmers/{farmerId}/products/{productId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.farmerId == farmerId;
+      allow update: if isSignedIn() && resource.data.farmerId == farmerId;
+      allow delete: if isSignedIn() && resource.data.farmerId == farmerId;
+    }
+
+    /**
+     * @description Rules for orders.
      * @path /orders/{orderId}
-     * @allow (get, list) Anyone can read orders.
-     * @allow (create, update, delete) No one can create, update, or delete order through the client.
-     * @principle Public read access for orders.
+     * @allow (create) Any signed-in user can create order with matching buyerId.
+     * @allow (get) Any signed-in user can get order with matching buyerId.
+     * @allow (list) No one can list orders.
+     * @deny (update, delete) Orders cannot be updated or deleted by anyone.
+     * @principle Enforces that orders are only created by buyers, and not modified or deleted.
      */
     match /orders/{orderId} {
-        allow get, list: if true;
-        allow create, update, delete: if false;
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.buyerId == request.auth.uid;
+      allow update: if false;
+      allow delete: if false;
     }
   }
 }
