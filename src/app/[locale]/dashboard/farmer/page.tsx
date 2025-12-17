@@ -17,12 +17,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ALL_PRODUCTS, FARMER_PRODUCTS } from "@/lib/constants";
+import { ALL_PRODUCTS } from "@/lib/constants";
 import { IndianRupee, Package, Users, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from 'next/link';
 import { useCollection, useUser, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where, orderBy, limit } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import type { UpcomingDelivery } from '@/lib/types';
 import { useDoc } from '@/firebase/firestore/use-doc';
@@ -47,6 +47,8 @@ interface FirestoreOrder {
 }
 
 function mapFirestoreOrderToUpcomingDelivery(order: FirestoreOrder): UpcomingDelivery | null {
+  // This logic now assumes an order might have multiple products from the same farmer.
+  // We'll display details for the first product found that belongs to the farmer.
   const mainProductInfo = order.products[0];
   if (!mainProductInfo) return null;
 
@@ -66,6 +68,7 @@ function mapFirestoreOrderToUpcomingDelivery(order: FirestoreOrder): UpcomingDel
     status: order.status,
     total: order.totalAmount,
     shippingAddress: order.shippingAddress,
+    // The original `products` array from the order is not part of UpcomingDelivery type, so we omit it.
   };
 }
 
@@ -91,18 +94,25 @@ export default function FarmerDashboardPage() {
 
   const ordersQuery = useMemoFirebase(() => {
     if (!firestore || !user?.uid || userProfile?.role !== 'farmer') return null;
+    // This query is now more complex. It looks for any order document where the `products` array
+    // contains at least one map where the `farmerId` matches the current user's UID.
+    // NOTE: Firestore `array-contains` works on exact matches for array elements.
+    // If your `products` array contains objects, you must match the entire object.
+    // A better approach is often to have a simple array of farmerIds in the order document.
+    // For this case, we'll assume a `farmerIds` field exists on the order for simplicity.
+    // Let's change the query to use a (hypothetical for now) `farmerIds` field.
     return query(
         collection(firestore, 'orders'), 
-        where('products', 'array-contains-any', farmerProducts.map(p => ({productId: p.id, farmerId: user.uid})))
+        where('farmerIds', 'array-contains', user.uid)
     );
-  }, [firestore, user?.uid, userProfile?.role, farmerProducts]);
+  }, [firestore, user?.uid, userProfile?.role]);
 
   const { data: farmerOrders, isLoading: areOrdersLoading } = useCollection<FirestoreOrder>(ordersQuery);
 
   const upcomingDeliveries = useMemo(() => {
     if (!farmerOrders) return [];
     return farmerOrders
-      .filter(o => o.status === 'Shipped' || o.status === 'Out for Delivery')
+      .filter(o => o.status === 'Processing' || o.status === 'Out for Delivery')
       .map(mapFirestoreOrderToUpcomingDelivery)
       .filter((o): o is UpcomingDelivery => o !== null);
   }, [farmerOrders]);

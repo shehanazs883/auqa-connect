@@ -32,7 +32,7 @@
         "id": "ORD-005",
         "productId": "p2",
         "date": "2024-07-27",
-        "status": "Shipped",
+        "status": "Out for Delivery",
         "total": 1600,
         "shippingAddress": {
             "firstName": "Suresh",
@@ -47,7 +47,7 @@
         "id": "ORD-006",
         "productId": "s1",
         "date": "2024-07-28",
-        "status": "Shipped",
+        "status": "Processing",
         "total": 900,
         "shippingAddress": {
             "firstName": "Lalitha",

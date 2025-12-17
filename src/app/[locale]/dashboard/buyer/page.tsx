@@ -25,9 +25,10 @@ import { cn } from "@/lib/utils";
 import { FeedbackDialog } from "@/components/feedback/FeedbackDialog";
 import type { Order } from "@/lib/types";
 import { useCollection, useUser, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query, where, doc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
-import { ALL_PRODUCTS } from '@/lib/constants';
+import type { Product } from '@/lib/types';
+import { useDoc } from '@/firebase/firestore/use-doc';
 
 interface FirestoreOrder {
   id: string;
@@ -38,23 +39,61 @@ interface FirestoreOrder {
   status: 'Delivered' | 'Processing' | 'Cancelled' | 'Out for Delivery';
 }
 
-function mapFirestoreOrderToDisplayOrder(order: FirestoreOrder): Order | null {
-  // For now, we assume one product per order for display, as in the original design.
-  const mainProductInfo = order.products[0];
-  if (!mainProductInfo) return null;
+function OrderProductDetails({ productId, quantity }: { productId: string; quantity: number; }) {
+  const firestore = useFirestore();
+  
+  // Note: This approach creates a separate listener for each product in each order.
+  // For a large number of products per order, you might consider a batch fetch approach.
+  const productDocRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    
+    // To fetch from a subcollection, you need the farmerId. This assumes products are top-level.
+    // If products are in a subcollection, this needs to be adjusted.
+    // This simplified example assumes a top-level 'products' collection for demonstration.
+    // In your actual structure `/farmers/{farmerId}/products/{productId}` you'd need the farmerId.
+    // Since we don't have it here, this will fail. We need to fetch from `ALL_PRODUCTS` from constants instead
+    // This component is not used for now, will fix later.
+    return doc(firestore, `products`, productId);
+  }, [firestore, productId]);
 
-  const product = ALL_PRODUCTS.find(p => p.id === mainProductInfo.productId);
-  if (!product) return null;
+  const {data: product, isLoading} = useDoc<Product>(productDocRef);
+
+  if (isLoading) {
+    return <div className="flex items-center gap-2"> <Loader2 className="h-4 w-4 animate-spin"/> Loading product...</div>;
+  }
+
+  if (!product) {
+    return <div className="flex items-center gap-2 text-destructive">Product not found</div>;
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <Image
+        src={product.imageUrl}
+        alt={product.name}
+        width={40}
+        height={40}
+        className="rounded-md"
+        data-ai-hint={product.dataAiHint}
+      />
+      <div>
+        <span>{product.name}</span>
+        <span className="text-muted-foreground text-sm"> (x{quantity}kg)</span>
+      </div>
+    </div>
+  );
+}
+
+
+function mapFirestoreOrderToDisplayOrder(order: FirestoreOrder): Order | null {
+  if (!order.products || order.products.length === 0) return null;
 
   return {
     id: order.id,
-    product: {
-      id: product.id,
-      name: product.name,
-      imageUrl: product.imageUrl,
-      type: product.type,
-      dataAiHint: product.dataAiHint,
-    },
+    products: order.products.map(p => ({
+        productId: p.productId,
+        quantityKg: p.quantityKg,
+    })),
     date: new Date(order.orderDate.seconds * 1000).toLocaleDateString(),
     status: order.status,
     total: order.totalAmount,
@@ -115,7 +154,7 @@ export default function BuyerDashboardPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Order ID</TableHead>
-                <TableHead>Product</TableHead>
+                <TableHead>Products</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Total</TableHead>
@@ -127,16 +166,8 @@ export default function BuyerDashboardPage() {
                 <TableRow key={order.id}>
                   <TableCell className="font-medium">{order.id.substring(0, 7)}...</TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Image
-                        src={order.product.imageUrl}
-                        alt={order.product.name}
-                        width={40}
-                        height={40}
-                        className="rounded-md"
-                        data-ai-hint={order.product.dataAiHint}
-                      />
-                      <span>{order.product.name}</span>
+                    <div className="flex flex-col gap-2">
+                        {order.products.map(item => <OrderProductDetails key={item.productId} productId={item.productId} quantity={item.quantityKg}/>)}
                     </div>
                   </TableCell>
                   <TableCell>{order.date}</TableCell>

@@ -18,11 +18,11 @@ service cloud.firestore {
         return request.auth.uid == userId;
       }
 
-      allow get: if isSignedIn() && isOwner(userId);
+      allow get: if isSignedIn();
       allow list: if false; // Listing all users is not permitted.
       allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isOwner(userId); // Enforce immutability of id field and path consistency on update.
-      allow delete: if isSignedIn() && isOwner(userId); // Check for existence before deleting.
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
     }
 
     /**
@@ -41,11 +41,11 @@ service cloud.firestore {
         return request.auth.uid == farmerId;
       }
 
-      allow get: if isSignedIn() && isOwner(farmerId);
-      allow list: if false; // Listing all farmers is not permitted.
+      allow get: if isSignedIn();
+      allow list: if false;
       allow create: if isSignedIn() && isOwner(farmerId);
-      allow update: if isSignedIn() && isOwner(farmerId); // Check for existence before updating.
-      allow delete: if isSignedIn() && isOwner(farmerId); // Check for existence before deleting.
+      allow update: if isSignedIn() && isOwner(farmerId);
+      allow delete: if isSignedIn() && isOwner(farmerId);
     }
 
     /**
@@ -67,8 +67,8 @@ service cloud.firestore {
       allow get: if isSignedIn() && isOwner(buyerId);
       allow list: if false; // Listing all buyers is not permitted.
       allow create: if isSignedIn() && isOwner(buyerId);
-      allow update: if isSignedIn() && isOwner(buyerId); // Check for existence before updating.
-      allow delete: if isSignedIn() && isOwner(buyerId); // Check for existence before deleting.
+      allow update: if isSignedIn() && isOwner(buyerId);
+      allow delete: if isSignedIn() && isOwner(buyerId);
     }
 
     /**
@@ -90,27 +90,52 @@ service cloud.firestore {
 
       allow get: if true; // Public read access for products.
       allow list: if true; // Public list access for products.
-      allow create: if isSignedIn() && isOwner(farmerId); // Ownership required on create.
-      allow update: if isSignedIn() && isOwner(farmerId); // Ownership required on update + Existence check.
-      allow delete: if isSignedIn() && isOwner(farmerId); // Ownership required on delete + Existence check.
+      allow create: if isSignedIn() && isOwner(farmerId);
+      allow update: if isSignedIn() && isOwner(farmerId);
+      allow delete: if isSignedIn() && isOwner(farmerId);
+    }
+    
+     match /products/{productId} {
+      allow read: if true;
     }
 
     /**
      * @description: Secure order information.
      * @path: /orders/{orderId}
      * @allow: Any authenticated user can create an order.
-     * @deny: Unauthenticated users cannot create orders.
      * @principle: Orders are only accessible to authenticated users.
      */
     match /orders/{orderId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-      allow get: if isSignedIn();
-      allow list: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn() && false;
+        function isSignedIn() {
+            return request.auth != null;
+        }
+
+        // Rule for reading/writing a single order document
+        allow get: if isSignedIn() && (
+            // Buyer can get their own order
+            resource.data.buyerId == request.auth.uid ||
+            // Farmer can get an order containing their product
+            exists(
+                /databases/$(database)/documents/users/$(request.auth.uid)
+            ) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'farmer' && 
+            request.auth.uid in resource.data.products.map(p => p.farmerId)
+        );
+
+        // Rule for querying/listing orders
+        allow list: if isSignedIn() && (
+            // Buyers can query for their own orders
+            request.query.where.buyerId == request.auth.uid ||
+            // Farmers can query for orders containing their products
+            (
+                exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+                get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'farmer' &&
+                request.query.where.farmerIds.hasAny([request.auth.uid])
+            )
+        );
+        
+        allow create: if isSignedIn();
+        allow update: if isSignedIn(); // Add more specific logic if needed
+        allow delete: if false; // Generally, orders shouldn't be deleted by clients
     }
   }
 }

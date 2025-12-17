@@ -27,6 +27,7 @@ export const BUYER_ORDERS: (Order & Partial<UpcomingDelivery>)[] = ordersData.ma
     }
     return {
         id: o.id,
+        products: [{productId: o.productId, quantityKg: 1}], // Assuming quantity 1 for mock
         product: { 
             id: product.id, 
             name: product.name, 

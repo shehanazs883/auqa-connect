@@ -27,7 +27,7 @@ export type UserRole = 'farmer' | 'buyer';
 
 export type Order = {
   id: string;
-  product: Pick<Product, 'id' |'name' | 'imageUrl' | 'type' | 'dataAiHint'>;
+  products: {productId: string, quantityKg: number}[];
   date: string;
   status: 'Delivered' | 'Processing' | 'Cancelled' | 'Out for Delivery' | 'Shipped';
   total: number;
@@ -55,4 +55,5 @@ export interface UpcomingDelivery extends Order {
     pincode: string;
     phone: string;
   };
+   product: Pick<Product, 'id' |'name' | 'imageUrl' | 'type' | 'dataAiHint'>;
 }
